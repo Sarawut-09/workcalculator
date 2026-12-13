@@ -1,6 +1,6 @@
 # คู่มือเปิดใช้งาน Google Login และตั้งค่า Auth URLs — work calculator
 
-ฐานข้อมูล Supabase (`fufpbqtcfoagywosicrx`), ตาราง, RLS Policies และระบบโฮสติ้งบน Vercel ถูกตั้งค่าเรียบร้อยแล้ว เหลือเพียงขั้นตอนการใส่ **Google OAuth Client ID / Client Secret** และอัปเดต **Auth Redirect URLs** บน Supabase Dashboard ดังนี้ครับ
+ฐานข้อมูล Supabase (`fufpbqtcfoagywosicrx`), ตาราง, RLS Policies และเว็บแอปบน Vercel Production พร้อมใช้งานแล้ว เหลือเพียงขั้นตอนตั้งค่า **Auth Redirect URLs** และใส่ **Google OAuth Client ID / Client Secret** บน Supabase Dashboard ดังนี้ครับ
 
 ---
 
@@ -10,11 +10,12 @@
    https://supabase.com/dashboard/project/fufpbqtcfoagywosicrx/auth/url-configuration
 2. ตั้งค่า **Site URL** เป็น:
    ```text
-   https://work-calculator-sackkxm.vercel.app
+   https://work-calculator-khaki.vercel.app
    ```
-3. ในหัวข้อ **Redirect URLs** กด **Add URL** เพิ่มครบทั้ง 2 รายการนี้:
+3. ในหัวข้อ **Redirect URLs** กด **Add URL** เพิ่มรายการต่อไปนี้:
    ```text
    http://localhost:3000/auth/callback
+   https://work-calculator-khaki.vercel.app/auth/callback
    https://work-calculator-sackkxm.vercel.app/auth/callback
    ```
 4. กด **Save**
@@ -28,9 +29,10 @@
 2. กด **+ Create Credentials** > เลือก **OAuth client ID**
    - **Application type**: เลือก **Web application**
    - **Name**: `work calculator`
-   - **Authorized JavaScript origins** (เพิ่มทั้ง 2 URL):
+   - **Authorized JavaScript origins** (เพิ่ม URL ต่อไปนี้):
      ```text
      http://localhost:3000
+     https://work-calculator-khaki.vercel.app
      https://work-calculator-sackkxm.vercel.app
      ```
    - **Authorized redirect URIs** (คัดลอก Callback URL ของ Supabase ด้านล่างนี้ไปวาง):
@@ -48,12 +50,21 @@
 
 ---
 
-## 3. การรันบนเครื่อง (Local Development)
+## 3. การ Push โค้ดขึ้น GitHub Repository (Private)
 
-ไฟล์ `.env.local` ถูกสร้างและเชื่อมกับโปรเจกต์ Supabase จริงไว้ให้แล้ว (และถูกกันไม่ให้ commit ใน `.gitignore`) สามารถรันทดสอบได้ทันที:
+โค้ดทั้งหมดถูก Commit ไว้บน Branch `main` ในเครื่องเรียบร้อยแล้ว (โดยกัน `.env.local` ไว้ใน `.gitignore`) หากต้องการ Push ขึ้น GitHub Private Repo ชื่อ `work-calculator` ให้ Refresh สิทธิ์ `gh` แล้วรันคำสั่งนี้ครั้งเดียว:
+
+```bash
+gh auth login -h github.com
+gh repo create work-calculator --private --source=. --remote=origin --push
+```
+
+---
+
+## 4. การรันบนเครื่อง (Local Development)
 
 ```bash
 npm run dev
 ```
 
-จากนั้นเปิดเบราว์เซอร์ไปที่ `http://localhost:3000`
+เปิดเบราว์เซอร์ไปที่ `http://localhost:3000`
