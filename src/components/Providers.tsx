@@ -32,7 +32,8 @@ export function Providers({ children }: ProvidersProps) {
         closeButton
         toastOptions={{
           style: {
-            fontFamily: "var(--font-sarabun), var(--font-inter), sans-serif",
+            fontFamily:
+              "var(--font-thai), var(--font-jakarta), system-ui, sans-serif",
           },
         }}
       />

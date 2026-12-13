@@ -16,25 +16,103 @@
 @theme inline {
   --color-background: var(--bg-main);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-inter), var(--font-sarabun), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-thai), system-ui, -apple-system, sans-serif;
 }
 
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);
-  font-family: var(--font-inter), var(--font-sarabun), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-thai), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native time/date inputs stay within containers on iOS Safari & Chrome */
+/* Strict iOS Safari containment for native date & time inputs */
 input[type="time"],
 input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
+  box-sizing: border-box;
+  line-height: 1.25;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+
+/* Lightweight GPU-accelerated 3D motion utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes float3d {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(6deg) rotateY(-8deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 14px) rotateX(3deg) rotateY(-4deg);
+  }
+}
+
+@keyframes float3dSecondary {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 36px) rotateX(2deg) rotateY(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 48px) rotateX(5deg) rotateY(-7deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+.animate-float-3d {
+  animation: float3d 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-3d-secondary {
+  animation: float3dSecondary 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-3d,
+  .animate-float-3d-secondary,
+  .animate-pulse-glow {
+    animation: none;
+    transform: none;
+  }
 }
 
 .print-only {

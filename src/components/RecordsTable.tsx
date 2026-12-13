@@ -2,10 +2,10 @@
 
 import {
   ClipboardList,
+  Clock,
   Coffee,
   Download,
   Moon,
-  MoveHorizontal,
   Pencil,
   Printer,
   Trash2,
@@ -51,7 +51,6 @@ export function RecordsTable({
 }: RecordsTableProps) {
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
       <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-sm font-bold text-[#0f1f38]">
@@ -63,7 +62,7 @@ export function RecordsTable({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={onExportCsv}
@@ -71,7 +70,7 @@ export function RecordsTable({
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#dde7f3] bg-white px-3.5 text-xs font-semibold text-[#334b6b] transition hover:border-[#0284c7]/40 hover:bg-[#f7fafd] hover:text-[#0369a1] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Download className="h-4 w-4 shrink-0" />
-            <span>ส่งออก Excel / CSV</span>
+            <span>ส่งออก Excel</span>
           </button>
 
           <button
@@ -81,14 +80,14 @@ export function RecordsTable({
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#dde7f3] bg-white px-3.5 text-xs font-semibold text-[#334b6b] transition hover:border-[#0284c7]/40 hover:bg-[#f7fafd] hover:text-[#0369a1] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Printer className="h-4 w-4 shrink-0" />
-            <span>พิมพ์รายงาน / PDF</span>
+            <span>พิมพ์ PDF</span>
           </button>
 
           <button
             type="button"
             onClick={onClearPeriod}
             disabled={records.length === 0}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100/80 disabled:cursor-not-allowed disabled:opacity-45"
+            className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100/80 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-1"
           >
             <Trash2 className="h-4 w-4 shrink-0" />
             <span>ล้างรายการทั้งหมด</span>
@@ -96,13 +95,12 @@ export function RecordsTable({
         </div>
       </div>
 
-      {/* Loading Skeleton */}
       {isLoading ? (
         <div className="space-y-2.5 rounded-xl border border-[#dde7f3] p-4">
           {[0, 1, 2, 3, 4].map((row) => (
             <div
               key={row}
-              className="h-12 w-full animate-pulse rounded-lg bg-[#f3f7fc]"
+              className="h-14 w-full animate-pulse rounded-xl bg-[#f3f7fc]"
             />
           ))}
         </div>
@@ -115,20 +113,136 @@ export function RecordsTable({
             ยังไม่มีบันทึกการทำงานใน{periodLabel}
           </h4>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#627894]">
-            เริ่มต้นกรอกวันที่และเวลาเข้า-ออกงานจากฟอร์มด้านซ้าย
+            เริ่มต้นกรอกวันที่และเวลาเข้า-ออกงานจากฟอร์ม
             ระบบจะคำนวณชั่วโมงทำงานสุทธิและรายได้ให้อัตโนมัติทันที
           </p>
         </div>
       ) : (
         <>
-          {/* Mobile Horizontal Swipe Hint */}
-          <div className="no-print flex items-center gap-1.5 text-xs text-[#627894] md:hidden">
-            <MoveHorizontal className="h-3.5 w-3.5 shrink-0 text-[#0284c7]" />
-            <span>ปัดตารางไปทางซ้าย-ขวาเพื่อดูรายละเอียดทั้งหมด</span>
+          {/* Mobile Card List (Zero Horizontal Swipe) */}
+          <div className="space-y-3 md:hidden print:hidden">
+            {records.map((record) => {
+              const overnight = isOvernightShift(
+                record.time_in,
+                record.time_out
+              );
+              const isBeingEdited = editingRecordId === record.id;
+
+              return (
+                <article
+                  key={record.id}
+                  className={cn(
+                    "rounded-2xl border p-4 shadow-xs transition",
+                    isBeingEdited
+                      ? "border-[#0284c7] bg-[#f0f9ff]/60 ring-2 ring-[#0284c7]/15"
+                      : "border-[#dde7f3] bg-white"
+                  )}
+                >
+                  {/* Top Row: Date + Earnings */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#0f1f38] tabular-nums">
+                        {formatThaiDate(record.work_date)}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#334b6b] tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-[#0284c7]" />
+                          {normalizeTimeString(record.time_in)} -{" "}
+                          {normalizeTimeString(record.time_out)}
+                        </span>
+                        {overnight && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
+                            <Moon className="h-2.5 w-2.5" />
+                            ข้ามคืน
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right tabular-nums">
+                      <p className="text-base font-extrabold text-[#0369a1]">
+                        ฿{formatCurrency(record.earnings)}
+                      </p>
+                      <p className="text-[11px] text-[#627894]">
+                        ฿{formatDecimal(record.hourly_rate)}/ชม.
+                        {record.is_custom_rate ? " (เฉพาะวัน)" : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Middle Badges: Net Duration, Break, OT */}
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 tabular-nums">
+                    <span className="inline-flex items-center rounded-lg bg-[#f3f7fc] px-2.5 py-1 text-xs font-semibold text-[#0f1f38]">
+                      สุทธิ {formatHoursAsThaiDuration(record.decimal_hours)}
+                    </span>
+                    {record.break_deducted && (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200/80">
+                        <Coffee className="h-3 w-3" />
+                        -1ชั่วโมงพัก
+                      </span>
+                    )}
+                    {record.ot_hours > 0 && (
+                      <span className="inline-flex items-center rounded-lg bg-sky-50 px-2 py-1 text-[11px] font-semibold text-[#0369a1] ring-1 ring-[#0284c7]/25">
+                        OT +{formatDecimal(record.ot_hours)} ชม.
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Bottom Row: Note + Actions */}
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#dde7f3]/70 pt-2.5">
+                    <p className="min-w-0 truncate text-xs text-[#627894]">
+                      {record.note ? record.note : "ไม่มีบันทึกช่วยจำ"}
+                    </p>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(record)}
+                        aria-label={`แก้ไขรายการวันที่ ${record.work_date}`}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#dde7f3] bg-[#f7fafd] px-3 text-xs font-semibold text-[#334b6b] transition hover:border-[#0284c7]/40 hover:text-[#0369a1]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>แก้ไข</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(record)}
+                        aria-label={`ลบรายการวันที่ ${record.work_date}`}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50/70 text-rose-600 transition hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+
+            {/* Mobile Summary Footer Card */}
+            <div className="rounded-2xl border border-[#0369a1]/20 bg-[#f0f9ff]/70 p-4">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#334b6b] tabular-nums">
+                <span className="font-semibold">
+                  รวมทั้งหมด ({summary.distinctDaysCount} วัน ·{" "}
+                  {summary.recordCount} รายการ)
+                </span>
+                <span className="font-bold text-[#0f1f38]">
+                  {formatMinutesThai(summary.totalMinutesForPay)}
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2 tabular-nums">
+                <span className="text-xs text-[#627894]">
+                  เฉลี่ย ฿{formatDecimal(summary.averageHourlyRate)}/ชม.
+                </span>
+                <span className="text-base font-extrabold text-[#0369a1]">
+                  ฿{formatCurrency(summary.totalEarnings)}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="print-table-wrapper overflow-x-auto rounded-xl border border-[#dde7f3]">
-            <table className="print-table w-full min-w-[720px] border-collapse text-left text-sm">
+          {/* Tablet & Desktop Table (Also used for A4 Print) */}
+          <div className="print-table-wrapper hidden overflow-x-auto rounded-xl border border-[#dde7f3] md:block print:block">
+            <table className="print-table w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#dde7f3] bg-[#f7fafd] text-xs font-semibold text-[#334b6b]">
                   <th className="whitespace-nowrap px-4 py-3">วันที่</th>

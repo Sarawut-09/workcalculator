@@ -34,11 +34,15 @@ export function Header({ userEmail }: HeaderProps) {
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#dde7f3] bg-white/90 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-30 border-b border-[#dde7f3]/90 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0369a1] text-xl font-bold text-white shadow-sm">
-            ฿
+          <div className="h-10 w-18 shrink-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] shadow-xs sm:h-10 sm:w-20">
+            <img
+              src="/logo.jpg"
+              alt="work calculator logo"
+              className="h-full w-full object-cover object-center"
+            />
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-base font-bold tracking-tight text-[#0f1f38] sm:text-lg">
@@ -78,7 +82,6 @@ export function Header({ userEmail }: HeaderProps) {
         </div>
       </div>
 
-      {/* Minimal mobile email strip */}
       <div className="border-t border-[#dde7f3]/70 bg-[#f7fafd]/80 px-4 py-1.5 sm:hidden">
         <div className="flex items-center gap-1.5 text-xs text-[#627894]">
           <User className="h-3.5 w-3.5 shrink-0 text-[#0369a1]" />

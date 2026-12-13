@@ -154,7 +154,7 @@ export function RecordFormCard({
     <section
       id="record-form-card"
       className={cn(
-        "rounded-2xl border bg-white p-5 shadow-xs transition",
+        "overflow-hidden rounded-2xl border bg-white p-5 shadow-sm shadow-sky-900/5 transition",
         editingRecord
           ? "border-[#0284c7] ring-2 ring-[#0284c7]/15"
           : "border-[#dde7f3]"
@@ -212,41 +212,45 @@ export function RecordFormCard({
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         {/* Work Date */}
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="work-date"
             className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
           >
             วันที่ทำงาน
           </label>
-          <input
-            id="work-date"
-            type="date"
-            required
-            value={workDate}
-            onChange={(event) => setWorkDate(event.target.value)}
-            className="min-h-[44px] w-full min-w-0 rounded-xl border border-[#dde7f3] bg-[#f7fafd] px-3.5 text-sm font-medium text-[#0f1f38] tabular-nums transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
-          />
+          <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+            <input
+              id="work-date"
+              type="date"
+              required
+              value={workDate}
+              onChange={(event) => setWorkDate(event.target.value)}
+              className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3.5 text-sm font-medium text-[#0f1f38] tabular-nums focus:outline-none"
+            />
+          </div>
         </div>
 
-        {/* Time In & Time Out (2 Columns with strict min-w-0 + w-full) */}
+        {/* Time In & Time Out (2 Columns with strict min-w-0 + overflow-hidden for iOS Safari) */}
         <div className="grid grid-cols-2 gap-3">
           {/* Time In */}
-          <div className="min-w-0">
+          <div className="min-w-0 overflow-hidden">
             <label
               htmlFor="time-in"
               className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
             >
               เวลาเข้างาน
             </label>
-            <input
-              id="time-in"
-              type="time"
-              required
-              value={timeIn}
-              onChange={(event) => setTimeIn(event.target.value)}
-              className="min-h-[44px] w-full min-w-0 rounded-xl border border-[#dde7f3] bg-[#f7fafd] px-3 text-sm font-semibold text-[#0f1f38] tabular-nums transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
-            />
+            <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+              <input
+                id="time-in"
+                type="time"
+                required
+                value={timeIn}
+                onChange={(event) => setTimeIn(event.target.value)}
+                className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3 text-sm font-semibold text-[#0f1f38] tabular-nums focus:outline-none"
+              />
+            </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {TIME_IN_PRESETS.map((preset) => (
                 <button
@@ -256,7 +260,7 @@ export function RecordFormCard({
                   className={cn(
                     "min-h-[44px] w-full rounded-lg border text-xs font-semibold tabular-nums transition",
                     normalizeTimeString(timeIn) === preset
-                      ? "border-[#0369a1] bg-[#0369a1] text-white"
+                      ? "border-[#0369a1] bg-[#0369a1] text-white shadow-xs"
                       : "border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
                   )}
                 >
@@ -267,21 +271,23 @@ export function RecordFormCard({
           </div>
 
           {/* Time Out */}
-          <div className="min-w-0">
+          <div className="min-w-0 overflow-hidden">
             <label
               htmlFor="time-out"
               className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
             >
               เวลาเลิกงาน
             </label>
-            <input
-              id="time-out"
-              type="time"
-              required
-              value={timeOut}
-              onChange={(event) => setTimeOut(event.target.value)}
-              className="min-h-[44px] w-full min-w-0 rounded-xl border border-[#dde7f3] bg-[#f7fafd] px-3 text-sm font-semibold text-[#0f1f38] tabular-nums transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
-            />
+            <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+              <input
+                id="time-out"
+                type="time"
+                required
+                value={timeOut}
+                onChange={(event) => setTimeOut(event.target.value)}
+                className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3 text-sm font-semibold text-[#0f1f38] tabular-nums focus:outline-none"
+              />
+            </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {TIME_OUT_PRESETS.map((preset) => (
                 <button
@@ -291,7 +297,7 @@ export function RecordFormCard({
                   className={cn(
                     "min-h-[44px] w-full rounded-lg border text-xs font-semibold tabular-nums transition",
                     normalizeTimeString(timeOut) === preset
-                      ? "border-[#0369a1] bg-[#0369a1] text-white"
+                      ? "border-[#0369a1] bg-[#0369a1] text-white shadow-xs"
                       : "border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
                   )}
                 >

@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
-  Calculator,
   CheckCircle2,
   Clock,
   Eye,
@@ -15,6 +19,8 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -83,6 +89,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -101,6 +108,20 @@ export function LoginForm() {
       toast.error(translateAuthError(urlErrorParam));
     }
   }, [urlErrorParam]);
+
+  const handleStageMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      x: Number((-py * 10).toFixed(2)),
+      y: Number((px * 12).toFixed(2)),
+    });
+  };
+
+  const handleStageMouseLeave = () => {
+    setTilt({ x: 0, y: 0 });
+  };
 
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
@@ -250,101 +271,160 @@ export function LoginForm() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f7fc] lg:flex-row">
-      {/* Left Brand Showcase Panel */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#0369a1] px-6 py-10 text-white lg:w-[46%] lg:px-12 lg:py-14">
+      {/* Left 3D Interactive Brand Showcase (Concise & Modern) */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#07192f] via-[#06345a] to-[#0369a1] px-6 py-8 text-white lg:w-[48%] lg:px-12 lg:py-12">
+        {/* Subtle Tech Grid + GPU Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#0284c7]/40 blur-3xl"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(125,211,252,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.18) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-sky-900/50 blur-3xl"
+          className="animate-pulse-glow pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#38bdf8]/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-[#0284c7]/30 blur-3xl"
         />
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-2xl font-bold text-[#0369a1] shadow-md">
-              ฿
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-white">
-                work calculator
-              </h1>
-              <p className="text-xs text-sky-100/90">
-                ระบบบันทึกชั่วโมงและคำนวณรายได้อัจฉริยะ
-              </p>
-            </div>
+        {/* Brand Header */}
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="h-11 w-20 overflow-hidden rounded-xl border border-white/25 bg-white/95 shadow-lg">
+            <img
+              src="/logo.jpg"
+              alt="work calculator logo"
+              className="h-full w-full object-cover object-center"
+            />
           </div>
-
-          <div className="mt-10 max-w-md lg:mt-16">
-            <h2 className="text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
-              บริหารชั่วโมงทำงานพาร์ทไทม์และรายได้รายเดือนอย่างแม่นยำ
-            </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-sky-100/90">
-              บันทึกเวลาเข้า-ออกงานได้ละเอียดระดับนาที รองรับกะข้ามเที่ยงคืน
-              หักเวลาพักอัตโนมัติ คำนวณ OT พิเศษ
-              พร้อมส่งออกรายงาน Excel และพิมพ์สรุป A4 ได้ทันที
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-white">
+              work calculator
+            </h1>
+            <p className="text-xs text-sky-200/85">
+              Smart Shift &amp; Income Tracker
             </p>
-          </div>
-
-          <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-1">
-            <div className="flex items-start gap-3.5 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                <Clock className="h-4.5 w-4.5 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  คำนวณเวลาจริงระดับนาที
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-sky-100/85">
-                  ไม่ตัดเศษนาที รองรับกะดึกข้ามเที่ยงคืน
-                  และระบบหักเวลาพัก 1 ชม. เมื่อทำงานครบ 5 ชม. ขึ้นไป
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                <Calculator className="h-4.5 w-4.5 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  สรุปยอดรายเดือนและรายปีแบบเรียลไทม์
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-sky-100/85">
-                  แยกประวัติย้อนหลังชัดเจน พร้อมสถิติรายได้สูงสุด
-                  และค่าจ้างเฉลี่ยต่อชั่วโมง
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:col-span-2 lg:col-span-1">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                <FileSpreadsheet className="h-4.5 w-4.5 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  ส่งออกรายงาน CSV และพิมพ์ PDF ระดับมืออาชีพ
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-sky-100/85">
-                  เปิดไฟล์ภาษาไทยใน Excel ไม่เพี้ยน
-                  พร้อมจัดเก็บข้อมูลบนคลาวด์อย่างปลอดภัยด้วย Row Level Security
-                </p>
-              </div>
-            </div>
           </div>
         </div>
 
-        <div className="relative z-10 mt-10 flex items-center gap-2 text-xs text-sky-100/80">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>ข้อมูลทั้งหมดแยกสิทธิ์การเข้าถึงเฉพาะเจ้าของบัญชีเท่านั้น</span>
+        {/* Concise Headline + 3D Floating Card Stage */}
+        <div className="relative z-10 my-8 lg:my-0">
+          <div className="max-w-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-sky-100 backdrop-blur-md">
+              <Sparkles className="h-3 w-3 text-sky-300" />
+              แม่นยำระดับนาที · ซิงก์คลาวด์ทันที
+            </span>
+            <h2 className="mt-4 text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+              คำนวณรายได้พาร์ทไทม์
+              <span className="block bg-gradient-to-r from-sky-200 to-cyan-300 bg-clip-text text-transparent">
+                ครบ จบ ในหน้าเดียว
+              </span>
+            </h2>
+            <p className="mt-3 text-sm text-sky-100/80">
+              บันทึกเวลาทำงาน หักพักอัตโนมัติ คำนวณ OT และส่งออกรายงานได้ทันที
+            </p>
+          </div>
+
+          {/* 3D Interactive Perspective Card (Desktop & Tablet) */}
+          <div
+            onMouseMove={handleStageMouseMove}
+            onMouseLeave={handleStageMouseLeave}
+            className="perspective-1200 relative mt-8 hidden sm:block"
+          >
+            <div
+              className="preserve-3d relative mx-auto max-w-[390px] transition-transform duration-300 ease-out lg:mx-0"
+              style={{
+                transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              }}
+            >
+              {/* Main 3D Glass Card */}
+              <div className="animate-float-3d rounded-2xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-xl">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-medium text-sky-200/85">
+                      รายได้สะสมเดือนนี้
+                    </p>
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-white tabular-nums">
+                      ฿18,450.00
+                    </p>
+                  </div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-400/20 text-sky-200 ring-1 ring-sky-300/30">
+                    <TrendingUp className="h-5 w-5" />
+                  </div>
+                </div>
+
+                {/* Mini Animated Bar Visual */}
+                <div className="mt-5 grid grid-cols-7 items-end gap-2 pt-2">
+                  {[42, 68, 55, 84, 72, 95, 64].map((h, i) => (
+                    <div key={i} className="flex flex-col items-center gap-1">
+                      <div className="w-full overflow-hidden rounded-md bg-white/10">
+                        <div
+                          className={cn(
+                            "w-full rounded-md transition-all duration-500",
+                            i === 5
+                              ? "bg-gradient-to-t from-sky-400 to-cyan-200"
+                              : "bg-sky-300/55"
+                          )}
+                          style={{ height: `${Math.round(h * 0.48)}px` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-xs text-sky-100/85 tabular-nums">
+                  <span>142 ชม. 30 นาที</span>
+                  <span className="font-semibold text-cyan-200">
+                    +OT 12.5 ชม.
+                  </span>
+                </div>
+              </div>
+
+              {/* Floating Secondary 3D Chip */}
+              <div className="animate-float-3d-secondary pointer-events-none absolute -bottom-4 -right-4 rounded-xl border border-white/25 bg-[#0f294a]/90 px-3.5 py-2.5 shadow-xl backdrop-blur-md">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-400/20 text-emerald-300">
+                    <Clock className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="tabular-nums">
+                    <p className="text-[10px] text-sky-200/80">กะล่าสุด</p>
+                    <p className="text-xs font-bold text-white">
+                      08:30 - 17:30 · ฿960
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Compact Feature Pills */}
+          <div className="mt-7 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-sky-50 backdrop-blur-sm">
+              <Clock className="h-3.5 w-3.5 text-sky-300" />
+              กะข้ามคืน &amp; หักพักอัตโนมัติ
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-sky-50 backdrop-blur-sm">
+              <FileSpreadsheet className="h-3.5 w-3.5 text-sky-300" />
+              ส่งออก Excel / พิมพ์ A4
+            </span>
+          </div>
+        </div>
+
+        {/* Footer Security Badge */}
+        <div className="relative z-10 flex items-center gap-2 text-xs text-sky-200/75">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-sky-300" />
+          <span>ข้อมูลเข้ารหัสและแยกสิทธิ์เฉพาะบัญชีของคุณ</span>
         </div>
       </aside>
 
       {/* Right Authentication Card */}
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:py-14">
         <div className="w-full max-w-[440px]">
-          <div className="rounded-2xl border border-[#dde7f3] bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-[#dde7f3] bg-white p-6 shadow-lg shadow-sky-900/5 sm:p-8">
             <div className="mb-6">
               <h2 className="text-xl font-bold text-[#0f1f38]">
                 {mode === "signin" && "เข้าสู่ระบบบัญชีของคุณ"}
@@ -361,16 +441,15 @@ export function LoginForm() {
               </p>
             </div>
 
-            {/* Mode Switcher Tabs */}
             {mode !== "forgot" && (
               <div className="mb-6 grid grid-cols-2 rounded-xl border border-[#dde7f3] bg-[#f7fafd] p-1">
                 <button
                   type="button"
                   onClick={() => switchMode("signin")}
                   className={cn(
-                    "min-h-[40px] rounded-lg text-sm font-medium transition",
+                    "min-h-[40px] rounded-lg text-sm font-semibold transition",
                     mode === "signin"
-                      ? "bg-white text-[#0369a1] shadow-sm ring-1 ring-[#dde7f3]"
+                      ? "bg-white text-[#0369a1] shadow-xs ring-1 ring-[#dde7f3]"
                       : "text-[#627894] hover:text-[#0f1f38]"
                   )}
                 >
@@ -380,9 +459,9 @@ export function LoginForm() {
                   type="button"
                   onClick={() => switchMode("signup")}
                   className={cn(
-                    "min-h-[40px] rounded-lg text-sm font-medium transition",
+                    "min-h-[40px] rounded-lg text-sm font-semibold transition",
                     mode === "signup"
-                      ? "bg-white text-[#0369a1] shadow-sm ring-1 ring-[#dde7f3]"
+                      ? "bg-white text-[#0369a1] shadow-xs ring-1 ring-[#dde7f3]"
                       : "text-[#627894] hover:text-[#0f1f38]"
                   )}
                 >
@@ -391,14 +470,13 @@ export function LoginForm() {
               </div>
             )}
 
-            {/* Google OAuth Button */}
             {mode !== "forgot" && (
               <>
                 <button
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isGoogleLoading || isSubmitting}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-3 rounded-xl border border-[#dde7f3] bg-white px-4 text-sm font-semibold text-[#0f1f38] shadow-xs transition hover:bg-[#f7fafd] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-3 rounded-xl border border-[#dde7f3] bg-white px-4 text-sm font-semibold text-[#0f1f38] shadow-xs transition hover:border-[#0284c7]/40 hover:bg-[#f7fafd] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isGoogleLoading ? (
                     <Loader2 className="h-4.5 w-4.5 animate-spin text-[#0369a1]" />
@@ -418,7 +496,6 @@ export function LoginForm() {
               </>
             )}
 
-            {/* Inline Status Alert */}
             {activeStatusMessage && (
               <div
                 role="alert"
@@ -438,7 +515,6 @@ export function LoginForm() {
               </div>
             )}
 
-            {/* Email / Password Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label
@@ -542,7 +618,7 @@ export function LoginForm() {
               <button
                 type="submit"
                 disabled={isSubmitting || isGoogleLoading}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0369a1] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#075985] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0369a1] to-[#0284c7] px-4 text-sm font-semibold text-white shadow-sm shadow-sky-900/15 transition hover:from-[#075985] hover:to-[#0369a1] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>

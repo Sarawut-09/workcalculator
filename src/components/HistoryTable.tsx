@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, History, MoveHorizontal } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, History } from "lucide-react";
 import { formatCurrency, formatMinutesThai } from "@/lib/calculations";
 import { cn } from "@/lib/cn";
 import type {
@@ -83,7 +83,7 @@ export function HistoryTable({
           {[0, 1, 2, 3].map((row) => (
             <div
               key={row}
-              className="h-12 w-full animate-pulse rounded-lg bg-[#f3f7fc]"
+              className="h-14 w-full animate-pulse rounded-xl bg-[#f3f7fc]"
             />
           ))}
         </div>
@@ -102,13 +102,94 @@ export function HistoryTable({
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-1.5 text-xs text-[#627894] md:hidden">
-            <MoveHorizontal className="h-3.5 w-3.5 shrink-0 text-[#0284c7]" />
-            <span>ปัดตารางไปทางซ้าย-ขวาเพื่อดูข้อมูลทั้งหมด</span>
+          {/* Mobile Card List (Zero Horizontal Swipe) */}
+          <div className="space-y-3 md:hidden">
+            {viewMode === "monthly"
+              ? monthlyHistory.map((item) => (
+                  <article
+                    key={item.key}
+                    className="rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-bold text-[#0f1f38]">
+                        {item.label}
+                      </p>
+                      <p className="text-base font-extrabold text-[#0369a1] tabular-nums">
+                        ฿{formatCurrency(item.totalEarnings)}
+                      </p>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-[#334b6b] tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays className="h-3.5 w-3.5 text-[#0284c7]" />
+                        {item.distinctDaysCount.toLocaleString("th-TH")} วัน
+                        {item.recordCount > item.distinctDaysCount
+                          ? ` (${item.recordCount} กะ)`
+                          : ""}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-[#0284c7]" />
+                        {formatMinutesThai(item.totalMinutesForPay)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectPeriod("monthly", item.year, item.month)
+                      }
+                      className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#0369a1]/25 bg-[#f0f9ff] px-3.5 text-xs font-semibold text-[#0369a1] transition hover:bg-[#0369a1] hover:text-white"
+                    >
+                      <span>ดูรายละเอียด</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </article>
+                ))
+              : yearlyHistory.map((item) => (
+                  <article
+                    key={item.key}
+                    className="rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-[#0f1f38] tabular-nums">
+                          {item.label}
+                        </p>
+                        <span className="mt-1 inline-block rounded-md bg-[#f3f7fc] px-2 py-0.5 text-[11px] font-medium text-[#0284c7]">
+                          {item.activeMonthsCount} เดือนที่ทำงาน
+                        </span>
+                      </div>
+                      <p className="text-base font-extrabold text-[#0369a1] tabular-nums">
+                        ฿{formatCurrency(item.totalEarnings)}
+                      </p>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-[#334b6b] tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays className="h-3.5 w-3.5 text-[#0284c7]" />
+                        {item.distinctDaysCount.toLocaleString("th-TH")} วัน
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-[#0284c7]" />
+                        {formatMinutesThai(item.totalMinutesForPay)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectPeriod("yearly", item.year)}
+                      className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#0369a1]/25 bg-[#f0f9ff] px-3.5 text-xs font-semibold text-[#0369a1] transition hover:bg-[#0369a1] hover:text-white"
+                    >
+                      <span>ดูรายละเอียด</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </article>
+                ))}
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#dde7f3]">
-            <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+          {/* Tablet & Desktop Table */}
+          <div className="hidden overflow-x-auto rounded-xl border border-[#dde7f3] md:block">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#dde7f3] bg-[#f7fafd] text-xs font-semibold text-[#334b6b]">
                   <th className="whitespace-nowrap px-4 py-3">
