@@ -21,6 +21,7 @@ export interface WorkRecord {
   decimal_hours: number;
   ot_hours: number;
   total_hours_for_pay: number;
+  extra_pay: number;
   earnings: number;
   break_deducted: boolean;
   note: string;
@@ -37,6 +38,7 @@ export interface WorkRecordPayload {
   decimal_hours: number;
   ot_hours: number;
   total_hours_for_pay: number;
+  extra_pay: number;
   earnings: number;
   break_deducted: boolean;
   note: string;
@@ -56,6 +58,7 @@ export interface CalculationPreview {
   totalHoursForPay: number;
   hourlyRate: number;
   isCustomRate: boolean;
+  extraPay: number;
   earnings: number;
   isValid: boolean;
 }
@@ -65,6 +68,7 @@ export interface PeriodSummary {
   totalHoursForPay: number;
   totalRegularHours: number;
   totalOtHours: number;
+  totalExtraPay: number;
   totalMinutesForPay: number;
   totalRegularMinutes: number;
   recordCount: number;
@@ -104,6 +108,8 @@ export interface AnalyticsMetrics {
   averageEarningsPerDay: number;
   totalOtHours: number;
   totalOtEarnings: number;
+  totalExtraPay: number;
+  extraPayCount: number;
   breakDeductedCount: number;
   overnightShiftCount: number;
   customRateCount: number;

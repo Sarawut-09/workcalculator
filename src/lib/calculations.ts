@@ -103,6 +103,7 @@ export function calculateShiftPreview(params: {
   defaultRate: number;
   customRateInput: string;
   otHoursInput: number;
+  extraPayInput?: string;
   autoBreakDeduction: boolean;
 }): CalculationPreview {
   const {
@@ -111,6 +112,7 @@ export function calculateShiftPreview(params: {
     defaultRate,
     customRateInput,
     otHoursInput,
+    extraPayInput = "",
     autoBreakDeduction,
   } = params;
 
@@ -128,6 +130,14 @@ export function calculateShiftPreview(params: {
   const safeOtHours =
     Number.isFinite(otHoursInput) && otHoursInput >= 0 ? otHoursInput : 0;
 
+  const trimmedExtra = extraPayInput.trim();
+  const parsedExtra =
+    trimmedExtra !== "" ? Number.parseFloat(trimmedExtra) : Number.NaN;
+  const safeExtraPay =
+    trimmedExtra !== "" && Number.isFinite(parsedExtra) && parsedExtra >= 0
+      ? parsedExtra
+      : 0;
+
   const startMinutes = parseTimeToMinutes(timeIn);
   const endMinutes = parseTimeToMinutes(timeOut);
 
@@ -142,6 +152,7 @@ export function calculateShiftPreview(params: {
       totalHoursForPay: safeOtHours,
       hourlyRate: effectiveRate,
       isCustomRate,
+      extraPay: Number(safeExtraPay.toFixed(2)),
       earnings: 0,
       isValid: false,
     };
@@ -165,6 +176,7 @@ export function calculateShiftPreview(params: {
       totalHoursForPay: safeOtHours,
       hourlyRate: effectiveRate,
       isCustomRate,
+      extraPay: Number(safeExtraPay.toFixed(2)),
       earnings: 0,
       isValid: false,
     };
@@ -178,7 +190,8 @@ export function calculateShiftPreview(params: {
 
   const exactDecimalHours = netMinutes / 60;
   const exactTotalHours = exactDecimalHours + safeOtHours;
-  const earnings = Math.round(exactTotalHours * effectiveRate * 100) / 100;
+  const earnings =
+    Math.round((exactTotalHours * effectiveRate + safeExtraPay) * 100) / 100;
 
   return {
     rawMinutes,
@@ -190,6 +203,7 @@ export function calculateShiftPreview(params: {
     totalHoursForPay: Number(exactTotalHours.toFixed(4)),
     hourlyRate: Number(effectiveRate.toFixed(2)),
     isCustomRate,
+    extraPay: Number(safeExtraPay.toFixed(2)),
     earnings,
     isValid: true,
   };
@@ -298,6 +312,7 @@ export function calculatePeriodSummary(records: WorkRecord[]): PeriodSummary {
   let totalHoursForPay = 0;
   let totalRegularHours = 0;
   let totalOtHours = 0;
+  let totalExtraPay = 0;
   const uniqueDates = new Set<string>();
 
   for (const record of records) {
@@ -305,6 +320,7 @@ export function calculatePeriodSummary(records: WorkRecord[]): PeriodSummary {
     totalHoursForPay += Number(record.total_hours_for_pay) || 0;
     totalRegularHours += Number(record.decimal_hours) || 0;
     totalOtHours += Number(record.ot_hours) || 0;
+    totalExtraPay += Number(record.extra_pay) || 0;
     uniqueDates.add(record.work_date);
   }
 
@@ -316,6 +332,7 @@ export function calculatePeriodSummary(records: WorkRecord[]): PeriodSummary {
     totalHoursForPay,
     totalRegularHours,
     totalOtHours,
+    totalExtraPay: Math.round(totalExtraPay * 100) / 100,
     totalMinutesForPay: Math.round(totalHoursForPay * 60),
     totalRegularMinutes: Math.round(totalRegularHours * 60),
     recordCount: records.length,
@@ -435,6 +452,8 @@ export function calculateAnalyticsMetrics(
   const dailyMap = new Map<string, { earnings: number; hours: number }>();
   let totalOtHours = 0;
   let totalOtEarnings = 0;
+  let totalExtraPay = 0;
+  let extraPayCount = 0;
   let breakDeductedCount = 0;
   let overnightShiftCount = 0;
   let customRateCount = 0;
@@ -444,6 +463,7 @@ export function calculateAnalyticsMetrics(
     const hours = Number(record.total_hours_for_pay) || 0;
     const ot = Number(record.ot_hours) || 0;
     const rate = Number(record.hourly_rate) || 0;
+    const extraPay = Number(record.extra_pay) || 0;
 
     const current = dailyMap.get(record.work_date) ?? { earnings: 0, hours: 0 };
     current.earnings += earnings;
@@ -452,6 +472,8 @@ export function calculateAnalyticsMetrics(
 
     totalOtHours += ot;
     totalOtEarnings += ot * rate;
+    totalExtraPay += extraPay;
+    if (extraPay > 0) extraPayCount += 1;
     if (record.break_deducted) breakDeductedCount += 1;
     if (isOvernightShift(record.time_in, record.time_out)) {
       overnightShiftCount += 1;
@@ -495,6 +517,8 @@ export function calculateAnalyticsMetrics(
     averageEarningsPerDay: Math.round(averageEarningsPerDay * 100) / 100,
     totalOtHours: Math.round(totalOtHours * 100) / 100,
     totalOtEarnings: Math.round(totalOtEarnings * 100) / 100,
+    totalExtraPay: Math.round(totalExtraPay * 100) / 100,
+    extraPayCount,
     breakDeductedCount,
     overnightShiftCount,
     customRateCount,
@@ -528,6 +552,7 @@ export function generateWorkRecordsCsv(
     "รวมชั่วโมงคิดเงิน (ชม.)",
     "อัตราค่าจ้าง (บาท/ชม.)",
     "ประเภทเรท",
+    "ค่าอื่นๆ (บาท)",
     "รายได้รวม (บาท)",
     "หมายเหตุ",
   ];
@@ -544,6 +569,7 @@ export function generateWorkRecordsCsv(
     Number(record.total_hours_for_pay).toFixed(4),
     Number(record.hourly_rate).toFixed(2),
     record.is_custom_rate ? "เรทเฉพาะวัน" : "เรทเริ่มต้น",
+    Number(record.extra_pay || 0).toFixed(2),
     Number(record.earnings).toFixed(2),
     record.note || "",
   ]);
@@ -559,6 +585,7 @@ export function generateWorkRecordsCsv(
       `${summary.totalHoursForPay.toFixed(4)} ชม.`,
     ],
     ["อัตราค่าจ้างเฉลี่ย (บาท/ชม.)", summary.averageHourlyRate.toFixed(2)],
+    ["ค่าอื่นๆ รวมทั้งหมด (บาท)", summary.totalExtraPay.toFixed(2)],
     ["รายได้รวมทั้งหมด (บาท)", summary.totalEarnings.toFixed(2)],
   ];
 

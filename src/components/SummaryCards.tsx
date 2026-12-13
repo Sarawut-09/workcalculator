@@ -45,8 +45,10 @@ export function SummaryCards({ mode, summary, isLoading }: SummaryCardsProps) {
         <p className="relative z-10 mt-3 text-3xl font-extrabold tracking-tight text-white tabular-nums sm:text-2xl xl:text-[28px]">
           ฿{formatCurrency(summary.totalEarnings)}
         </p>
-        <p className="relative z-10 mt-1 text-xs font-medium text-sky-100/80">
-          บาท · รวมเวลาปกติและ OT
+        <p className="relative z-10 mt-1 text-xs font-medium text-sky-100/80 tabular-nums">
+          {summary.totalExtraPay > 0
+            ? `รวมค่าอื่นๆ +฿${formatDecimal(summary.totalExtraPay)}`
+            : "บาท · รวมเวลาปกติและ OT"}
         </p>
       </div>
 

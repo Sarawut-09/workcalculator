@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Clock,
   Coffee,
+  Coins,
   Download,
   FileText,
   Moon,
@@ -167,6 +168,12 @@ export function RecordsTable({
                             OT +{formatDecimal(record.ot_hours)} ชม.
                           </span>
                         )}
+                        {record.extra_pay > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 ring-1 ring-teal-200/80 tabular-nums">
+                            <Coins className="h-2.5 w-2.5" />
+                            ค่าอื่นๆ +฿{formatDecimal(record.extra_pay)}
+                          </span>
+                        )}
                         {record.is_custom_rate && (
                           <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
                             เรทเฉพาะวัน
@@ -259,6 +266,11 @@ export function RecordsTable({
                     {summary.totalOtHours > 0 &&
                       ` (OT +${formatDecimal(summary.totalOtHours)} ชม.)`}
                   </p>
+                  {summary.totalExtraPay > 0 && (
+                    <p className="mt-0.5 text-[11px] font-medium text-cyan-200 tabular-nums">
+                      รวมค่าอื่นๆ +฿{formatDecimal(summary.totalExtraPay)}
+                    </p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] font-medium text-sky-200">
@@ -294,7 +306,7 @@ export function RecordsTable({
                   <th className="whitespace-nowrap px-3.5 py-3.5 text-right lg:px-4">
                     รายได้รวม
                   </th>
-                  <th className="px-3.5 py-3.5 lg:px-4">หมายเหตุ / OT</th>
+                  <th className="px-3.5 py-3.5 lg:px-4">OT / ค่าอื่นๆ / หมายเหตุ</th>
                   <th className="no-print whitespace-nowrap px-3 py-3.5 text-center">
                     จัดการ
                   </th>
@@ -367,11 +379,17 @@ export function RecordsTable({
                         ฿{formatCurrency(record.earnings)}
                       </td>
 
-                      <td className="max-w-[200px] px-3.5 py-3 lg:px-4">
+                      <td className="max-w-[220px] px-3.5 py-3 lg:px-4">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {record.ot_hours > 0 && (
                             <span className="inline-flex shrink-0 items-center rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#0369a1] ring-1 ring-[#0ea5e9]/30 tabular-nums">
                               OT +{formatDecimal(record.ot_hours)} ชม.
+                            </span>
+                          )}
+                          {record.extra_pay > 0 && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 ring-1 ring-teal-200/80 tabular-nums">
+                              <Coins className="h-2.5 w-2.5" />
+                              ค่าอื่นๆ +฿{formatDecimal(record.extra_pay)}
                             </span>
                           )}
                           {record.note ? (
@@ -379,7 +397,8 @@ export function RecordsTable({
                               {record.note}
                             </span>
                           ) : (
-                            record.ot_hours <= 0 && (
+                            record.ot_hours <= 0 &&
+                            record.extra_pay <= 0 && (
                               <span className="text-xs text-[#607795]/70">
                                 -
                               </span>
@@ -430,9 +449,16 @@ export function RecordsTable({
                     ฿{formatCurrency(summary.totalEarnings)}
                   </td>
                   <td className="px-3.5 py-3.5 text-xs text-[#607795] tabular-nums lg:px-4">
-                    {summary.totalOtHours > 0
-                      ? `OT รวม +${formatDecimal(summary.totalOtHours)} ชม.`
-                      : ""}
+                    <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                      {summary.totalOtHours > 0 && (
+                        <span>OT +{formatDecimal(summary.totalOtHours)} ชม.</span>
+                      )}
+                      {summary.totalExtraPay > 0 && (
+                        <span className="text-teal-700">
+                          ค่าอื่นๆ +฿{formatDecimal(summary.totalExtraPay)}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="no-print px-3 py-3.5" />
                 </tr>

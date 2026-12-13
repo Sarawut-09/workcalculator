@@ -8,6 +8,7 @@ import {
   Check,
   Clock,
   Coffee,
+  Coins,
   Loader2,
   Minus,
   Moon,
@@ -72,6 +73,11 @@ export function RecordFormCard({
   const [otHours, setOtHours] = useState<number>(() =>
     editingRecord ? Number(editingRecord.ot_hours) || 0 : 0
   );
+  const [extraPayInput, setExtraPayInput] = useState<string>(() =>
+    editingRecord && editingRecord.extra_pay > 0
+      ? String(editingRecord.extra_pay)
+      : ""
+  );
   const [note, setNote] = useState<string>(() => editingRecord?.note || "");
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -83,12 +89,14 @@ export function RecordFormCard({
         defaultRate,
         customRateInput,
         otHoursInput: otHours,
+        extraPayInput,
         autoBreakDeduction,
       }),
     [
       autoBreakDeduction,
       customRateInput,
       defaultRate,
+      extraPayInput,
       otHours,
       timeIn,
       timeOut,
@@ -128,6 +136,16 @@ export function RecordFormCard({
       }
     }
 
+    if (extraPayInput.trim() !== "") {
+      const parsedExtra = Number.parseFloat(extraPayInput);
+      if (Number.isNaN(parsedExtra) || parsedExtra < 0) {
+        setValidationError(
+          "ค่าอื่นๆ ต้องเป็นตัวเลขที่มากกว่าหรือเท่ากับ 0"
+        );
+        return;
+      }
+    }
+
     const payload: WorkRecordPayload = {
       work_date: workDate,
       time_in: normalizeTimeString(timeIn),
@@ -137,6 +155,7 @@ export function RecordFormCard({
       decimal_hours: preview.decimalHours,
       ot_hours: preview.otHours,
       total_hours_for_pay: preview.totalHoursForPay,
+      extra_pay: preview.extraPay,
       earnings: preview.earnings,
       break_deducted: preview.breakDeducted,
       note: note.trim(),
@@ -147,6 +166,7 @@ export function RecordFormCard({
     if (!editingRecord) {
       setCustomRateInput("");
       setOtHours(0);
+      setExtraPayInput("");
       setNote("");
     }
   };
@@ -389,6 +409,33 @@ export function RecordFormCard({
           </div>
         </div>
 
+        {/* Extra Flat Pay (e.g. Closing Shift Allowance) */}
+        <div>
+          <label
+            htmlFor="extra-pay"
+            className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
+          >
+            ค่าอื่นๆ{" "}
+            <span className="font-normal text-[#607795]">(ไม่บังคับ)</span>
+          </label>
+          <div className="relative">
+            <input
+              id="extra-pay"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={extraPayInput}
+              onChange={(event) => setExtraPayInput(event.target.value)}
+              placeholder="เช่น ค่าปิดร้าน 10, 20, 50"
+              className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-3.5 pr-14 text-sm font-medium text-[#0c1b33] placeholder:text-[#607795]/75 tabular-nums transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
+            />
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#607795]">
+              บาท
+            </span>
+          </div>
+        </div>
+
         {/* Note */}
         <div>
           <label
@@ -451,6 +498,7 @@ export function RecordFormCard({
               {(preview.breakDeducted ||
                 preview.isOvernight ||
                 preview.otHours > 0 ||
+                preview.extraPay > 0 ||
                 preview.isCustomRate) && (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {preview.breakDeducted && (
@@ -469,6 +517,12 @@ export function RecordFormCard({
                     <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0369a1] ring-1 ring-[#0ea5e9]/30 tabular-nums">
                       <Clock className="h-3 w-3" />
                       OT +{formatDecimal(preview.otHours)} ชม.
+                    </span>
+                  )}
+                  {preview.extraPay > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-200/80 tabular-nums">
+                      <Coins className="h-3 w-3" />
+                      ค่าอื่นๆ +฿{formatDecimal(preview.extraPay)}
                     </span>
                   )}
                   {preview.isCustomRate && (

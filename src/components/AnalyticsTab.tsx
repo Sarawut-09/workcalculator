@@ -6,6 +6,7 @@ import {
   BookOpen,
   Clock,
   Coffee,
+  Coins,
   Moon,
   Sparkles,
   TrendingUp,
@@ -107,7 +108,7 @@ export function AnalyticsTab({
       </div>
 
       {/* Secondary Stats */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#d8e4f2] bg-white p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#607795]">
             <TrendingUp className="h-4 w-4 text-[#0284c7]" />
@@ -133,10 +134,23 @@ export function AnalyticsTab({
 
         <div className="rounded-2xl border border-[#d8e4f2] bg-white p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#607795]">
+            <Coins className="h-4 w-4 text-teal-600" />
+            <span>ค่าอื่นๆ สะสม</span>
+          </div>
+          <p className="mt-2 text-lg font-extrabold text-[#0c1b33] tabular-nums">
+            ฿{formatCurrency(analytics.totalExtraPay)}
+          </p>
+          <p className="mt-0.5 text-[11px] font-medium text-[#607795] tabular-nums">
+            {analytics.extraPayCount.toLocaleString("th-TH")} รายการ
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#d8e4f2] bg-white p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#607795]">
             <Coffee className="h-4 w-4 text-amber-600" />
             <span>หักพัก / กะดึก</span>
           </div>
-          <div className="mt-2 flex items-baseline gap-3 tabular-nums">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
             <span className="text-lg font-extrabold text-[#0c1b33]">
               {analytics.breakDeductedCount}
               <span className="ml-1 text-xs font-medium text-[#607795]">
@@ -230,7 +244,7 @@ export function AnalyticsTab({
           <div className="rounded-xl border border-[#0ea5e9]/30 bg-[#f0f9ff] p-3.5">
             <p className="font-bold text-[#0369a1]">สูตรรายได้รวม</p>
             <p className="mt-1 font-semibold text-[#0c1b33]">
-              (ชั่วโมงสุทธิ + OT) × เรทของวันนั้น
+              (ชั่วโมงสุทธิ + OT) × เรท + ค่าอื่นๆ
             </p>
           </div>
         </div>

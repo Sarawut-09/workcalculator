@@ -50,6 +50,7 @@ function normalizeWorkRecordRow(row: Record<string, unknown>): WorkRecord {
     decimal_hours: Number(row.decimal_hours ?? 0),
     ot_hours: Number(row.ot_hours ?? 0),
     total_hours_for_pay: Number(row.total_hours_for_pay ?? 0),
+    extra_pay: Number(row.extra_pay ?? 0),
     earnings: Number(row.earnings ?? 0),
     break_deducted: Boolean(row.break_deducted ?? false),
     note: typeof row.note === "string" ? row.note : "",
