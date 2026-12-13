@@ -39,31 +39,82 @@ body {
 
 /* ============================================================================
    Bulletproof iOS Safari & Mobile Date/Time Input Reset
-   Prevents native WebKit controls from overflowing card/grid boundaries
+   Prevents native WebKit controls from overflowing and keeps text dead-center
    ============================================================================ */
 input[type="date"],
 input[type="time"] {
   -webkit-appearance: none;
   appearance: none;
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5rem;
   box-sizing: border-box;
   background-color: transparent;
 }
 
 input[type="date"]::-webkit-date-and-time-value,
 input[type="time"]::-webkit-date-and-time-value {
+  display: flex;
+  align-items: center;
   text-align: left;
   margin: 0;
+  padding: 0;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
 }
 
 input[type="date"]::-webkit-datetime-edit,
 input[type="time"]::-webkit-datetime-edit {
   padding: 0;
-  display: flex;
+  margin: 0;
+  display: inline-flex;
   align-items: center;
+  height: 1.5rem;
+  line-height: 1.5rem;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Desktop default: show native inline date/time input cleanly */
+.touch-picker-display {
+  display: none;
+}
+
+/* Touch devices (iPhone, iPad, Android): render pixel-perfect centered display
+   with full-bleed transparent native input overlaid for instant native picker */
+@media (pointer: coarse) {
+  .touch-picker-display {
+    display: flex;
+  }
+
+  .touch-picker-input {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    font-size: 16px !important;
+    opacity: 0 !important;
+    z-index: 10;
+    cursor: pointer;
+  }
+
+  .desktop-picker-icon {
+    display: none !important;
+  }
 }
 
 /* ============================================================================

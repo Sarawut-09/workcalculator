@@ -269,15 +269,12 @@ export function LoginForm() {
         {/* Short Punchy Hero Copy + 3D Interactive Stage */}
         <div className="relative z-10 my-5 lg:my-auto lg:py-6">
           <div className="mx-auto max-w-md text-center lg:mx-0 lg:text-left">
-            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h1 className="text-2xl font-extrabold leading-[1.35] tracking-tight text-white sm:text-3xl lg:text-4xl">
               คำนวณรายได้พาร์ทไทม์
-              <span className="mt-1 block bg-gradient-to-r from-sky-200 via-cyan-300 to-white bg-clip-text text-transparent">
+              <span className="mt-0.5 block bg-gradient-to-r from-sky-200 via-cyan-300 to-white bg-clip-text pb-2 pt-0.5 leading-[1.45] text-transparent">
                 แม่นยำทุกนาที
               </span>
             </h1>
-            <p className="mt-2.5 text-sm font-medium text-sky-100/80">
-              บันทึกเวลา · หักพักอัตโนมัติ · สรุปยอดทันที
-            </p>
           </div>
 
           {/* 3D Showcase visible on iPad & Desktop (keeps Mobile compact & instant!) */}

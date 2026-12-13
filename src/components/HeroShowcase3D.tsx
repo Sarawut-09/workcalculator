@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type PointerEvent } from "react";
-import { Clock, Coffee, FileSpreadsheet, Moon, Sparkles, TrendingUp } from "lucide-react";
+import { Sparkles, TrendingUp } from "lucide-react";
 
 const MINI_BARS = [42, 68, 55, 84, 72, 96, 78] as const;
 
@@ -76,20 +76,6 @@ export function HeroShowcase3D() {
             <div className="leading-tight">
               <p className="text-[10px] font-medium text-sky-200/80">วันนี้</p>
               <p className="text-sm font-bold text-white tabular-nums">+฿1,350</p>
-            </div>
-          </div>
-
-          {/* Floating 3D Pill Bottom-Left */}
-          <div className="animate-float-badge-alt pointer-events-none absolute -bottom-5 -left-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/25 bg-white/95 px-3.5 py-2.5 text-[#0c1b33] shadow-2xl">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e0f2fe] text-[#0369a1]">
-              <Clock className="h-4 w-4" />
-            </span>
-            <div className="leading-tight">
-              <p className="text-xs font-bold tabular-nums">08:30 – 17:30</p>
-              <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-amber-700">
-                <Coffee className="h-3 w-3" />
-                หักพัก 1 ชม. · สุทธิ 8 ชม.
-              </p>
             </div>
           </div>
 
@@ -177,22 +163,6 @@ export function HeroShowcase3D() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Ultra-Minimal 3 Feature Chips (Short & Clean) */}
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-medium text-sky-100 backdrop-blur-sm">
-          <Clock className="h-3.5 w-3.5 text-cyan-300" />
-          แม่นยำระดับนาที
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-medium text-sky-100 backdrop-blur-sm">
-          <Moon className="h-3.5 w-3.5 text-cyan-300" />
-          กะข้ามคืน & OT
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-medium text-sky-100 backdrop-blur-sm">
-          <FileSpreadsheet className="h-3.5 w-3.5 text-cyan-300" />
-          Excel / PDF
-        </span>
       </div>
     </div>
   );

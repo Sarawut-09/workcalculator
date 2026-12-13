@@ -21,14 +21,12 @@ import {
   formatCurrency,
   formatDecimal,
   formatMinutesThai,
+  formatThaiDate,
   getDefaultDateForPeriod,
   normalizeTimeString,
 } from "@/lib/calculations";
 import { cn } from "@/lib/cn";
 import type { PeriodMode, WorkRecord, WorkRecordPayload } from "@/types/work";
-
-const TIME_IN_PRESETS = ["08:00", "08:30", "09:00", "13:00"] as const;
-const TIME_OUT_PRESETS = ["12:00", "17:00", "17:30", "18:00"] as const;
 
 interface RecordFormCardProps {
   mode: PeriodMode;
@@ -212,103 +210,108 @@ export function RecordFormCard({
       )}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        {/* Work Date — Wrapped in overflow-hidden container for bulletproof iOS Safari fit */}
+        {/* Work Date — Centered native inline on Desktop, pixel-perfect display + native picker overlay on Touch */}
         <div className="min-w-0">
+          <span className="mb-1.5 block text-xs font-semibold text-[#334b6b]">
+            วันที่ทำงาน
+          </span>
           <label
             htmlFor="work-date"
-            className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
+            className="relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3.5 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15"
           >
-            วันที่ทำงาน
-          </label>
-          <div className="relative flex h-12 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3.5 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
-            <CalendarDays className="h-4 w-4 shrink-0 text-[#0284c7]" />
+            <CalendarDays className="desktop-picker-icon h-4 w-4 shrink-0 text-[#0284c7]" />
+            <span
+              aria-hidden="true"
+              className="touch-picker-display pointer-events-none w-full min-w-0 items-center justify-between gap-2"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <CalendarDays className="h-4 w-4 shrink-0 text-[#0284c7]" />
+                <span className="truncate text-sm font-semibold text-[#0c1b33] tabular-nums">
+                  {formatThaiDate(workDate)}
+                </span>
+              </span>
+              <CalendarDays className="h-4 w-4 shrink-0 text-[#607795]/75" />
+            </span>
             <input
               id="work-date"
               type="date"
               required
+              aria-label="วันที่ทำงาน"
               value={workDate}
               onChange={(event) => setWorkDate(event.target.value)}
-              className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-semibold text-[#0c1b33] tabular-nums focus:outline-none"
+              className="touch-picker-input h-6 w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-semibold leading-6 text-[#0c1b33] tabular-nums focus:outline-none"
             />
-          </div>
+          </label>
         </div>
 
-        {/* Time In & Time Out — Strict 2-column grid with overflow-hidden wrappers (zero iOS overflow!) */}
+        {/* Time In & Time Out — Clean 2-column native pickers (centered on iOS, Android & Desktop) */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {/* Time In */}
           <div className="min-w-0">
+            <span className="mb-1.5 block text-xs font-semibold text-[#334b6b]">
+              เวลาเข้างาน
+            </span>
             <label
               htmlFor="time-in"
-              className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
+              className="relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15"
             >
-              เวลาเข้างาน
-            </label>
-            <div className="relative flex h-12 w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
-              <Clock className="hidden h-3.5 w-3.5 shrink-0 text-[#0284c7] sm:block" />
+              <Clock className="desktop-picker-icon h-4 w-4 shrink-0 text-[#0284c7]" />
+              <span
+                aria-hidden="true"
+                className="touch-picker-display pointer-events-none w-full min-w-0 items-center justify-between gap-2"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Clock className="h-4 w-4 shrink-0 text-[#0284c7]" />
+                  <span className="truncate text-sm font-bold text-[#0c1b33] tabular-nums">
+                    {normalizeTimeString(timeIn)}
+                  </span>
+                </span>
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[#607795]/75" />
+              </span>
               <input
                 id="time-in"
                 type="time"
                 required
+                aria-label="เวลาเข้างาน"
                 value={timeIn}
                 onChange={(event) => setTimeIn(event.target.value)}
-                className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold text-[#0c1b33] tabular-nums focus:outline-none"
+                className="touch-picker-input h-6 w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold leading-6 text-[#0c1b33] tabular-nums focus:outline-none"
               />
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {TIME_IN_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setTimeIn(preset)}
-                  className={cn(
-                    "min-h-[44px] w-full rounded-xl border text-xs font-bold tabular-nums transition active:scale-[0.97]",
-                    normalizeTimeString(timeIn) === preset
-                      ? "border-[#0369a1] bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-xs"
-                      : "border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
-                  )}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
+            </label>
           </div>
 
           {/* Time Out */}
           <div className="min-w-0">
+            <span className="mb-1.5 block text-xs font-semibold text-[#334b6b]">
+              เวลาเลิกงาน
+            </span>
             <label
               htmlFor="time-out"
-              className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
+              className="relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15"
             >
-              เวลาเลิกงาน
-            </label>
-            <div className="relative flex h-12 w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
-              <Clock className="hidden h-3.5 w-3.5 shrink-0 text-[#0284c7] sm:block" />
+              <Clock className="desktop-picker-icon h-4 w-4 shrink-0 text-[#0284c7]" />
+              <span
+                aria-hidden="true"
+                className="touch-picker-display pointer-events-none w-full min-w-0 items-center justify-between gap-2"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Clock className="h-4 w-4 shrink-0 text-[#0284c7]" />
+                  <span className="truncate text-sm font-bold text-[#0c1b33] tabular-nums">
+                    {normalizeTimeString(timeOut)}
+                  </span>
+                </span>
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[#607795]/75" />
+              </span>
               <input
                 id="time-out"
                 type="time"
                 required
+                aria-label="เวลาเลิกงาน"
                 value={timeOut}
                 onChange={(event) => setTimeOut(event.target.value)}
-                className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold text-[#0c1b33] tabular-nums focus:outline-none"
+                className="touch-picker-input h-6 w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold leading-6 text-[#0c1b33] tabular-nums focus:outline-none"
               />
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {TIME_OUT_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setTimeOut(preset)}
-                  className={cn(
-                    "min-h-[44px] w-full rounded-xl border text-xs font-bold tabular-nums transition active:scale-[0.97]",
-                    normalizeTimeString(timeOut) === preset
-                      ? "border-[#0369a1] bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-xs"
-                      : "border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
-                  )}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
+            </label>
           </div>
         </div>
 
