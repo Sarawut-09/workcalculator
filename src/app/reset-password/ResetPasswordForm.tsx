@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -101,26 +102,16 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f3f7fc] px-4 py-10">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0369a1] text-xl font-bold text-white shadow-sm">
-          ฿
-        </div>
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#0f1f38]">
-            work calculator
-          </h1>
-          <p className="text-xs text-[#627894]">
-            ระบบบันทึกชั่วโมงและคำนวณรายได้อัจฉริยะ
-          </p>
-        </div>
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="mb-7">
+        <BrandLogo variant="light" size="md" />
       </div>
 
-      <div className="w-full max-w-[440px] rounded-2xl border border-[#dde7f3] bg-white p-6 shadow-sm sm:p-8">
+      <div className="surface-card w-full max-w-[430px] rounded-3xl p-6 sm:p-8">
         {isCheckingSession ? (
           <div className="flex flex-col items-center py-8 text-center">
             <Loader2 className="h-7 w-7 animate-spin text-[#0369a1]" />
-            <p className="mt-3 text-sm text-[#627894]">
+            <p className="mt-3 text-sm text-[#607795]">
               กำลังตรวจสอบลิงก์รีเซ็ตรหัสผ่าน...
             </p>
           </div>
@@ -129,10 +120,10 @@ export function ResetPasswordForm() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-[#0f1f38]">
+            <h2 className="mt-4 text-lg font-bold text-[#0c1b33]">
               ตั้งรหัสผ่านใหม่สำเร็จ
             </h2>
-            <p className="mt-1.5 text-sm text-[#627894]">
+            <p className="mt-1.5 text-sm text-[#607795]">
               กำลังนำคุณเข้าสู่หน้า Dashboard...
             </p>
           </div>
@@ -141,15 +132,15 @@ export function ResetPasswordForm() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-[#0f1f38]">
-              ลิงก์รีเซ็ตรหัสผ่านหมดอายุหรือไม่ถูกต้อง
+            <h2 className="mt-4 text-lg font-bold text-[#0c1b33]">
+              ลิงก์หมดอายุหรือไม่ถูกต้อง
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#627894]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#607795]">
               กรุณาขอลิงก์รีเซ็ตรหัสผ่านใหม่อีกครั้งจากหน้าเข้าสู่ระบบ
             </p>
             <Link
               href="/login"
-              className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0369a1] px-4 text-sm font-semibold text-white transition hover:bg-[#075985]"
+              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#062849] via-[#0369a1] to-[#0284c7] px-4 text-sm font-semibold text-white transition hover:brightness-110"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>กลับไปหน้าเข้าสู่ระบบ</span>
@@ -162,11 +153,11 @@ export function ResetPasswordForm() {
                 <KeyRound className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-[#0f1f38]">
+                <h2 className="text-lg font-bold text-[#0c1b33]">
                   ตั้งรหัสผ่านใหม่
                 </h2>
-                <p className="mt-0.5 text-xs text-[#627894]">
-                  กรุณากำหนดรหัสผ่านใหม่ที่มีความยาวอย่างน้อย 6 ตัวอักษร
+                <p className="mt-0.5 text-xs text-[#607795]">
+                  กำหนดรหัสผ่านใหม่ความยาวอย่างน้อย 6 ตัวอักษร
                 </p>
               </div>
             </div>
@@ -174,7 +165,7 @@ export function ResetPasswordForm() {
             {errorMessage && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-700"
+                className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-700"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
@@ -190,7 +181,7 @@ export function ResetPasswordForm() {
                   รหัสผ่านใหม่
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#627894]" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#607795]" />
                   <input
                     id="new-password"
                     type={showPassword ? "text" : "password"}
@@ -200,13 +191,13 @@ export function ResetPasswordForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="อย่างน้อย 6 ตัวอักษร"
-                    className="min-h-[44px] w-full rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-10 pr-11 text-sm text-[#0f1f38] placeholder:text-[#627894]/70 transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+                    className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-10 pr-12 text-sm text-[#0c1b33] placeholder:text-[#607795]/70 transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#627894] transition hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-[#607795] transition hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -225,7 +216,7 @@ export function ResetPasswordForm() {
                   ยืนยันรหัสผ่านใหม่
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#627894]" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#607795]" />
                   <input
                     id="confirm-new-password"
                     type={showPassword ? "text" : "password"}
@@ -235,7 +226,7 @@ export function ResetPasswordForm() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
-                    className="min-h-[44px] w-full rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-10 pr-4 text-sm text-[#0f1f38] placeholder:text-[#627894]/70 transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+                    className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-10 pr-4 text-sm text-[#0c1b33] placeholder:text-[#607795]/70 transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
                   />
                 </div>
               </div>
@@ -243,7 +234,7 @@ export function ResetPasswordForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0369a1] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#075985] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#062849] via-[#0369a1] to-[#0284c7] px-4 text-sm font-semibold text-white shadow-md shadow-[#0369a1]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
@@ -259,7 +250,7 @@ export function ResetPasswordForm() {
             <div className="mt-5 text-center">
               <Link
                 href="/login"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 text-sm font-medium text-[#627894] transition hover:text-[#0369a1]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 text-sm font-medium text-[#607795] transition hover:text-[#0369a1]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>กลับไปหน้าเข้าสู่ระบบ</span>

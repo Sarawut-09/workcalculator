@@ -17,109 +17,101 @@ interface SummaryCardsProps {
 export function SummaryCards({ mode, summary, isLoading }: SummaryCardsProps) {
   if (isLoading) {
     return (
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((idx) => (
-          <div
-            key={idx}
-            className={
-              idx === 0 || idx === 3
-                ? "col-span-2 rounded-2xl border border-[#dde7f3] bg-white p-5 shadow-xs sm:col-span-1"
-                : "rounded-2xl border border-[#dde7f3] bg-white p-5 shadow-xs"
-            }
-          >
-            <div className="flex items-center justify-between">
-              <div className="h-4 w-24 animate-pulse rounded bg-[#dde7f3]/70" />
-              <div className="h-9 w-9 animate-pulse rounded-xl bg-[#f3f7fc]" />
-            </div>
-            <div className="mt-4 h-8 w-32 animate-pulse rounded-lg bg-[#dde7f3]/70" />
-            <div className="mt-2 h-3.5 w-20 animate-pulse rounded bg-[#f3f7fc]" />
-          </div>
-        ))}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="col-span-2 h-32 animate-pulse rounded-3xl bg-[#0369a1]/20 sm:col-span-1" />
+        <div className="h-32 animate-pulse rounded-3xl bg-white/80" />
+        <div className="h-32 animate-pulse rounded-3xl bg-white/80" />
+        <div className="col-span-2 h-24 animate-pulse rounded-3xl bg-white/80 sm:col-span-1 sm:h-32" />
       </section>
     );
   }
 
   return (
-    <section className="print-summary-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      {/* Primary Hero Earnings Card */}
-      <div className="print-card relative col-span-2 overflow-hidden rounded-2xl border border-[#0369a1] bg-gradient-to-br from-[#07192f] via-[#064e82] to-[#0284c7] p-5 text-white shadow-md shadow-sky-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:col-span-1 print:border-[#cbd5e1] print:bg-none print:text-[#0f1f38]">
+    <section className="print-summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* Card 1: Hero Total Earnings (Ocean-to-Cyan Fintech Gradient) */}
+      <div className="print-card surface-card-hover relative col-span-2 overflow-hidden rounded-3xl bg-gradient-to-br from-[#062849] via-[#0369a1] to-[#0284c7] p-5 text-white shadow-lg shadow-[#0369a1]/20 sm:col-span-1">
         <div
           aria-hidden="true"
-          className="no-print pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-300/20 blur-2xl"
+          className="no-print pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-cyan-300/25 blur-2xl"
         />
-        <div className="relative flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-sky-100 print:text-[#627894]">
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-sky-100/90">
             {mode === "monthly" ? "รายได้รวมเดือนนี้" : "รายได้รวมปีนี้"}
           </p>
-          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm">
+          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-cyan-200 backdrop-blur-sm">
             <Wallet className="h-4.5 w-4.5" />
           </div>
         </div>
-        <p className="relative mt-3 text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-[26px] print:text-[#0369a1]">
+        <p className="relative z-10 mt-3 text-3xl font-extrabold tracking-tight text-white tabular-nums sm:text-2xl xl:text-[28px]">
           ฿{formatCurrency(summary.totalEarnings)}
         </p>
-        <p className="relative mt-1 text-xs text-sky-100/85 print:text-[#627894]">
-          รวมค่าทำงานปกติและ OT
+        <p className="relative z-10 mt-1 text-xs font-medium text-sky-100/80">
+          บาท · รวมเวลาปกติและ OT
         </p>
       </div>
 
-      {/* Working Time Card */}
-      <div className="print-card rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-sm shadow-sky-900/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0284c7]/35 hover:shadow-md sm:p-5">
+      {/* Card 2: Total Working Time */}
+      <div className="print-card surface-card surface-card-hover rounded-3xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#627894]">
-            เวลาทำงานรวม
-          </p>
-          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e0f2fe]/70 text-[#0369a1]">
-            <Clock className="h-4.5 w-4.5" />
+          <p className="text-xs font-semibold text-[#607795]">เวลาทำงานรวม</p>
+          <div className="no-print flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7] sm:h-9 sm:w-9 sm:rounded-2xl">
+            <Clock className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
           </div>
         </div>
-        <p className="mt-3 text-lg font-bold tracking-tight text-[#0f1f38] tabular-nums sm:text-2xl">
+        <p className="mt-3 text-lg font-extrabold tracking-tight text-[#0c1b33] tabular-nums sm:text-2xl">
           {formatMinutesThai(summary.totalMinutesForPay)}
         </p>
-        <p className="mt-1 text-[11px] text-[#627894] tabular-nums sm:text-xs">
+        <p className="mt-1 truncate text-[11px] font-medium text-[#607795] tabular-nums sm:text-xs">
           {summary.totalOtHours > 0
-            ? `ปกติ ${formatMinutesThai(summary.totalRegularMinutes)} · OT +${formatDecimal(summary.totalOtHours)} ชม.`
+            ? `OT +${formatDecimal(summary.totalOtHours)} ชม.`
             : `${formatDecimal(summary.totalHoursForPay)} ชม. สุทธิ`}
         </p>
       </div>
 
-      {/* Recorded Days Card */}
-      <div className="print-card rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-sm shadow-sky-900/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0284c7]/35 hover:shadow-md sm:p-5">
+      {/* Card 3: Recorded Days */}
+      <div className="print-card surface-card surface-card-hover rounded-3xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#627894]">
-            จำนวนวันที่บันทึก
-          </p>
-          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e0f2fe]/70 text-[#0369a1]">
-            <CalendarDays className="h-4.5 w-4.5" />
+          <p className="text-xs font-semibold text-[#607795]">วันที่บันทึก</p>
+          <div className="no-print flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 sm:h-9 sm:w-9 sm:rounded-2xl">
+            <CalendarDays className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
           </div>
         </div>
-        <p className="mt-3 text-lg font-bold tracking-tight text-[#0f1f38] tabular-nums sm:text-2xl">
+        <p className="mt-3 text-lg font-extrabold tracking-tight text-[#0c1b33] tabular-nums sm:text-2xl">
           {summary.distinctDaysCount.toLocaleString("th-TH")}{" "}
           <span className="text-sm font-semibold text-[#334b6b] sm:text-base">
             วัน
           </span>
         </p>
-        <p className="mt-1 text-[11px] text-[#627894] tabular-nums sm:text-xs">
-          {summary.recordCount > summary.distinctDaysCount
-            ? `${summary.recordCount.toLocaleString("th-TH")} กะทำงาน`
-            : `บันทึกแล้ว ${summary.recordCount.toLocaleString("th-TH")} รายการ`}
+        <p className="mt-1 truncate text-[11px] font-medium text-[#607795] tabular-nums sm:text-xs">
+          ทั้งหมด {summary.recordCount.toLocaleString("th-TH")} รายการ
         </p>
       </div>
 
-      {/* Average Hourly Rate Card */}
-      <div className="print-card col-span-2 rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-sm shadow-sky-900/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0284c7]/35 hover:shadow-md sm:col-span-1 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#627894]">
-            อัตราค่าจ้างเฉลี่ย
-          </p>
-          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e0f2fe]/70 text-[#0369a1]">
+      {/* Card 4: Average Hourly Rate */}
+      <div className="print-card surface-card surface-card-hover col-span-2 flex items-center justify-between rounded-3xl p-4 sm:col-span-1 sm:block sm:p-5">
+        <div className="flex items-center gap-3 sm:block">
+          <div className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 sm:hidden">
             <TrendingUp className="h-4.5 w-4.5" />
           </div>
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-2">
+            <p className="text-xs font-semibold text-[#607795]">
+              อัตราค่าจ้างเฉลี่ย
+            </p>
+            <div className="no-print hidden h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 sm:flex">
+              <TrendingUp className="h-4.5 w-4.5" />
+            </div>
+          </div>
+          <p className="text-[11px] text-[#607795] sm:hidden">บาท / ชั่วโมง</p>
         </div>
-        <p className="mt-3 text-xl font-bold tracking-tight text-[#0f1f38] tabular-nums sm:text-2xl">
-          ฿{formatCurrency(summary.averageHourlyRate)}
-        </p>
-        <p className="mt-1 text-xs text-[#627894]">บาท / ชั่วโมง</p>
+
+        <div className="text-right sm:mt-3 sm:text-left">
+          <p className="text-xl font-extrabold tracking-tight text-[#0c1b33] tabular-nums sm:text-2xl">
+            ฿{formatCurrency(summary.averageHourlyRate)}
+          </p>
+          <p className="mt-1 hidden text-xs font-medium text-[#607795] sm:block">
+            บาท / ชั่วโมง
+          </p>
+        </div>
       </div>
     </section>
   );

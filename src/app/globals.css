@@ -1,57 +1,100 @@
 @import "tailwindcss";
 
 :root {
-  --bg-main: #f3f7fc;
+  --bg-main: #eef4fb;
   --bg-card: #ffffff;
-  --bg-secondary: #f7fafd;
-  --border-color: #dde7f3;
+  --bg-secondary: #f5f9fe;
+  --border-color: #d8e4f2;
+  --brand-deep: #062849;
   --brand-primary: #0369a1;
   --brand-hover: #075985;
-  --brand-accent: #0284c7;
-  --text-primary: #0f1f38;
+  --brand-accent: #0ea5e9;
+  --text-primary: #0c1b33;
   --text-secondary: #334b6b;
-  --text-muted: #627894;
+  --text-muted: #607795;
 }
 
 @theme inline {
   --color-background: var(--bg-main);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-jakarta), var(--font-thai), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-plex-thai), system-ui, -apple-system, sans-serif;
 }
 
 body {
   background-color: var(--bg-main);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.1) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(3, 105, 161, 0.08) 0px, transparent 46%),
+    radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.07) 0px, transparent 55%);
+  background-attachment: fixed;
   color: var(--text-primary);
-  font-family: var(--font-jakarta), var(--font-thai), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-plex-thai), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Strict iOS Safari containment for native date & time inputs */
-input[type="time"],
-input[type="date"] {
+/* ============================================================================
+   Bulletproof iOS Safari & Mobile Date/Time Input Reset
+   Prevents native WebKit controls from overflowing card/grid boundaries
+   ============================================================================ */
+input[type="date"],
+input[type="time"] {
   -webkit-appearance: none;
   appearance: none;
   display: block;
   width: 100%;
-  max-width: 100%;
   min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
-  line-height: 1.25;
+  background-color: transparent;
 }
 
 input[type="date"]::-webkit-date-and-time-value,
 input[type="time"]::-webkit-date-and-time-value {
   text-align: left;
-  min-width: 0;
+  margin: 0;
 }
 
-/* Lightweight GPU-accelerated 3D motion utilities */
-.perspective-1200 {
+input[type="date"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit {
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* ============================================================================
+   Modern Elevated Card Surfaces
+   ============================================================================ */
+.surface-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(216, 228, 242, 0.9);
+  box-shadow:
+    0 1px 2px rgba(12, 27, 51, 0.04),
+    0 10px 28px -10px rgba(3, 105, 161, 0.08);
+}
+
+.surface-card-hover {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.surface-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow:
+    0 4px 12px rgba(12, 27, 51, 0.06),
+    0 16px 32px -12px rgba(3, 105, 161, 0.15);
+}
+
+/* ============================================================================
+   GPU-Composited 3D Motion System (Zero-Jank 60fps, transform/opacity only)
+   ============================================================================ */
+.perspective-stage {
   perspective: 1200px;
 }
 
@@ -59,62 +102,134 @@ input[type="time"]::-webkit-date-and-time-value {
   transform-style: preserve-3d;
 }
 
-@keyframes float3d {
+.depth-layer-1 {
+  transform: translateZ(26px);
+}
+
+.depth-layer-2 {
+  transform: translateZ(46px);
+}
+
+.depth-layer-3 {
+  transform: translateZ(64px);
+}
+
+@keyframes float-3d {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) rotateX(6deg) rotateY(-8deg);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -10px, 14px) rotateX(3deg) rotateY(-4deg);
+    transform: translate3d(0, -10px, 0);
   }
 }
 
-@keyframes float3dSecondary {
+@keyframes float-badge {
   0%,
   100% {
-    transform: translate3d(0, 0, 36px) rotateX(2deg) rotateY(-4deg);
+    transform: translate3d(0, 0, 48px);
   }
   50% {
-    transform: translate3d(0, -7px, 48px) rotateX(5deg) rotateY(-7deg);
+    transform: translate3d(0, -7px, 48px);
   }
 }
 
-@keyframes pulseGlow {
+@keyframes float-badge-alt {
   0%,
   100% {
+    transform: translate3d(0, 0, 56px);
+  }
+  50% {
+    transform: translate3d(0, 8px, 56px);
+  }
+}
+
+@keyframes aurora-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.45;
-    transform: scale(1);
   }
   50% {
-    opacity: 0.75;
-    transform: scale(1.06);
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+    opacity: 0.7;
+  }
+}
+
+@keyframes fade-up-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes draw-sparkline {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 .animate-float-3d {
-  animation: float3d 7s ease-in-out infinite;
+  animation: float-3d 6s ease-in-out infinite;
   will-change: transform;
 }
 
-.animate-float-3d-secondary {
-  animation: float3dSecondary 5.5s ease-in-out infinite;
+.animate-float-badge {
+  animation: float-badge 5s ease-in-out infinite;
   will-change: transform;
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 6s ease-in-out infinite;
+.animate-float-badge-alt {
+  animation: float-badge-alt 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora {
+  animation: aurora-orb 10s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.animate-fade-up {
+  animation: fade-up-soft 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sparkline {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+  animation: draw-sparkline 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tech-grid-bg {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-float-3d,
-  .animate-float-3d-secondary,
-  .animate-pulse-glow {
-    animation: none;
-    transform: none;
+  .animate-float-badge,
+  .animate-float-badge-alt,
+  .animate-aurora,
+  .animate-fade-up,
+  .animate-sparkline {
+    animation: none !important;
+  }
+  .surface-card-hover:hover {
+    transform: none !important;
   }
 }
 
+/* ============================================================================
+   Formal A4 Print Styles
+   ============================================================================ */
 .print-only {
   display: none;
 }
@@ -128,7 +243,8 @@ input[type="time"]::-webkit-date-and-time-value {
   html,
   body {
     background: #ffffff !important;
-    color: #0f1f38 !important;
+    background-image: none !important;
+    color: #0c1b33 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     font-size: 11px !important;
@@ -160,10 +276,17 @@ input[type="time"]::-webkit-date-and-time-value {
     box-shadow: none !important;
     border-radius: 6px !important;
     background: #ffffff !important;
+    background-image: none !important;
+    color: #0c1b33 !important;
     padding: 8px 10px !important;
   }
 
+  .print-card * {
+    color: #0c1b33 !important;
+  }
+
   .print-table-wrapper {
+    display: block !important;
     overflow: visible !important;
     border: none !important;
     box-shadow: none !important;
@@ -192,7 +315,7 @@ input[type="time"]::-webkit-date-and-time-value {
 
   .print-table th {
     background-color: #f1f5f9 !important;
-    color: #0f1f38 !important;
+    color: #0c1b33 !important;
     font-weight: 600 !important;
   }
 }

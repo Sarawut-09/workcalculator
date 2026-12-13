@@ -81,15 +81,15 @@ export function PeriodSwitcher({
   };
 
   return (
-    <section className="no-print rounded-2xl border border-[#dde7f3] bg-white p-4 shadow-xs sm:p-5">
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-        {/* Mode Toggle: Monthly / Yearly */}
+    <section className="no-print surface-card rounded-3xl p-3.5 sm:p-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Segmented Mode Toggle */}
         <div className="flex items-center gap-3">
-          <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e0f2fe] text-[#0369a1] sm:flex">
-            <Calendar className="h-5 w-5" />
+          <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd]/60 text-[#0369a1] md:flex">
+            <Calendar className="h-4.5 w-4.5" />
           </div>
           <div
-            className="grid w-full grid-cols-2 rounded-xl border border-[#dde7f3] bg-[#f7fafd] p-1 sm:w-auto sm:min-w-[220px]"
+            className="grid w-full grid-cols-2 rounded-2xl border border-[#d8e4f2] bg-[#f3f8fd] p-1 sm:w-auto sm:min-w-[216px]"
             role="tablist"
             aria-label="เลือกรูปแบบรอบเวลา"
           >
@@ -99,10 +99,10 @@ export function PeriodSwitcher({
               aria-selected={mode === "monthly"}
               onClick={() => onModeChange("monthly")}
               className={cn(
-                "min-h-[44px] rounded-lg px-4 text-sm font-semibold transition",
+                "min-h-[44px] rounded-xl px-4 text-sm font-semibold transition-all",
                 mode === "monthly"
-                  ? "bg-[#0369a1] text-white shadow-xs"
-                  : "text-[#334b6b] hover:text-[#0f1f38]"
+                  ? "bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-sm"
+                  : "text-[#334b6b] hover:text-[#0c1b33]"
               )}
             >
               รายเดือน
@@ -113,10 +113,10 @@ export function PeriodSwitcher({
               aria-selected={mode === "yearly"}
               onClick={() => onModeChange("yearly")}
               className={cn(
-                "min-h-[44px] rounded-lg px-4 text-sm font-semibold transition",
+                "min-h-[44px] rounded-xl px-4 text-sm font-semibold transition-all",
                 mode === "yearly"
-                  ? "bg-[#0369a1] text-white shadow-xs"
-                  : "text-[#334b6b] hover:text-[#0f1f38]"
+                  ? "bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-sm"
+                  : "text-[#334b6b] hover:text-[#0c1b33]"
               )}
             >
               รายปี
@@ -124,19 +124,19 @@ export function PeriodSwitcher({
           </div>
         </div>
 
-        {/* Navigation Controls + Dropdown + Current Period Shortcut */}
+        {/* Period Navigation + Dropdown + Current Shortcut */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrevious}
               aria-label={mode === "monthly" ? "เดือนก่อนหน้า" : "ปีก่อนหน้า"}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] transition hover:border-[#0284c7]/40 hover:bg-[#e0f2fe]/50 hover:text-[#0369a1]"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] transition hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1] active:scale-[0.97]"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
 
-            <div className="relative flex-1 sm:min-w-[230px]">
+            <div className="relative min-w-0 flex-1 sm:min-w-[230px]">
               {mode === "monthly" ? (
                 <select
                   aria-label="เลือกเดือนและปี"
@@ -149,7 +149,7 @@ export function PeriodSwitcher({
                       onChangePeriod(y, m);
                     }
                   }}
-                  className="min-h-[44px] w-full appearance-none rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-4 pr-10 text-sm font-semibold text-[#0f1f38] tabular-nums transition hover:border-[#0284c7]/50 focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+                  className="min-h-[44px] w-full appearance-none rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-4 pr-10 text-sm font-semibold text-[#0c1b33] tabular-nums transition hover:border-[#0ea5e9]/50 focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
                 >
                   {yearRange.map((year) => (
                     <optgroup key={year} label={`พ.ศ. ${toBuddhistYear(year)}`}>
@@ -177,7 +177,7 @@ export function PeriodSwitcher({
                       onChangePeriod(y, selectedMonth);
                     }
                   }}
-                  className="min-h-[44px] w-full appearance-none rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-4 pr-10 text-sm font-semibold text-[#0f1f38] tabular-nums transition hover:border-[#0284c7]/50 focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+                  className="min-h-[44px] w-full appearance-none rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-4 pr-10 text-sm font-semibold text-[#0c1b33] tabular-nums transition hover:border-[#0ea5e9]/50 focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
                 >
                   {yearRange.map((year) => (
                     <option key={year} value={String(year)}>
@@ -189,7 +189,7 @@ export function PeriodSwitcher({
 
               <ChevronDown
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#627894]"
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#607795]"
               />
             </div>
 
@@ -197,7 +197,7 @@ export function PeriodSwitcher({
               type="button"
               onClick={handleNext}
               aria-label={mode === "monthly" ? "เดือนถัดไป" : "ปีถัดไป"}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] transition hover:border-[#0284c7]/40 hover:bg-[#e0f2fe]/50 hover:text-[#0369a1]"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] transition hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1] active:scale-[0.97]"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -208,10 +208,10 @@ export function PeriodSwitcher({
             onClick={onJumpToCurrent}
             disabled={isCurrentPeriod}
             className={cn(
-              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition",
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-semibold transition",
               isCurrentPeriod
-                ? "cursor-default border-[#dde7f3] bg-[#f7fafd] text-[#627894]"
-                : "border-[#0369a1]/25 bg-[#e0f2fe]/60 text-[#0369a1] hover:bg-[#e0f2fe]"
+                ? "cursor-default border-[#d8e4f2] bg-[#f5f9fe] text-[#607795]"
+                : "border-[#0284c7]/30 bg-[#e0f2fe]/70 text-[#0369a1] hover:bg-[#bae6fd]/60 active:scale-[0.98]"
             )}
           >
             <CalendarCheck className="h-4 w-4 shrink-0" />

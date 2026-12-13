@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  CalendarDays,
   CalendarPlus,
   Check,
   Clock,
@@ -122,7 +123,9 @@ export function RecordFormCard({
     if (customRateInput.trim() !== "") {
       const parsedCustom = Number.parseFloat(customRateInput);
       if (Number.isNaN(parsedCustom) || parsedCustom < 0) {
-        setValidationError("อัตราค่าจ้างเฉพาะวันต้องเป็นตัวเลขที่มากกว่าหรือเท่ากับ 0");
+        setValidationError(
+          "อัตราค่าจ้างเฉพาะวันต้องเป็นตัวเลขที่มากกว่าหรือเท่ากับ 0"
+        );
         return;
       }
     }
@@ -154,20 +157,18 @@ export function RecordFormCard({
     <section
       id="record-form-card"
       className={cn(
-        "overflow-hidden rounded-2xl border bg-white p-5 shadow-sm shadow-sky-900/5 transition",
-        editingRecord
-          ? "border-[#0284c7] ring-2 ring-[#0284c7]/15"
-          : "border-[#dde7f3]"
+        "surface-card overflow-hidden rounded-3xl p-5 transition",
+        editingRecord && "ring-2 ring-[#0ea5e9]/40"
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl",
               editingRecord
-                ? "bg-[#0369a1] text-white"
-                : "bg-[#e0f2fe] text-[#0369a1]"
+                ? "bg-gradient-to-br from-[#062849] to-[#0369a1] text-white"
+                : "bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd]/60 text-[#0369a1]"
             )}
           >
             {editingRecord ? (
@@ -177,12 +178,12 @@ export function RecordFormCard({
             )}
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#0f1f38]">
-              {editingRecord ? "แก้ไขรายการทำงาน" : "เพิ่ม / บันทึกวันทำงาน"}
+            <h2 className="text-base font-bold text-[#0c1b33]">
+              {editingRecord ? "แก้ไขวันทำงาน" : "บันทึกวันทำงาน"}
             </h2>
             {editingRecord && (
-              <p className="text-xs font-medium text-[#0284c7]">
-                กำลังแก้ไขข้อมูลวันที่ {editingRecord.work_date}
+              <p className="text-xs font-semibold text-[#0284c7] tabular-nums">
+                กำลังแก้ไขวันที่ {editingRecord.work_date}
               </p>
             )}
           </div>
@@ -193,7 +194,7 @@ export function RecordFormCard({
             type="button"
             onClick={onCancelEdit}
             aria-label="ยกเลิกการแก้ไข"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#627894] transition hover:bg-[#f3f7fc] hover:text-[#0f1f38]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#607795] transition hover:bg-[#f3f8fd] hover:text-[#0c1b33]"
           >
             <X className="h-4.5 w-4.5" />
           </button>
@@ -203,7 +204,7 @@ export function RecordFormCard({
       {validationError && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+          className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{validationError}</span>
@@ -211,7 +212,7 @@ export function RecordFormCard({
       )}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        {/* Work Date */}
+        {/* Work Date — Wrapped in overflow-hidden container for bulletproof iOS Safari fit */}
         <div className="min-w-0">
           <label
             htmlFor="work-date"
@@ -219,36 +220,38 @@ export function RecordFormCard({
           >
             วันที่ทำงาน
           </label>
-          <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+          <div className="relative flex h-12 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3.5 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
+            <CalendarDays className="h-4 w-4 shrink-0 text-[#0284c7]" />
             <input
               id="work-date"
               type="date"
               required
               value={workDate}
               onChange={(event) => setWorkDate(event.target.value)}
-              className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3.5 text-sm font-medium text-[#0f1f38] tabular-nums focus:outline-none"
+              className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-semibold text-[#0c1b33] tabular-nums focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Time In & Time Out (2 Columns with strict min-w-0 + overflow-hidden for iOS Safari) */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Time In & Time Out — Strict 2-column grid with overflow-hidden wrappers (zero iOS overflow!) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {/* Time In */}
-          <div className="min-w-0 overflow-hidden">
+          <div className="min-w-0">
             <label
               htmlFor="time-in"
               className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
             >
               เวลาเข้างาน
             </label>
-            <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+            <div className="relative flex h-12 w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
+              <Clock className="hidden h-3.5 w-3.5 shrink-0 text-[#0284c7] sm:block" />
               <input
                 id="time-in"
                 type="time"
                 required
                 value={timeIn}
                 onChange={(event) => setTimeIn(event.target.value)}
-                className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3 text-sm font-semibold text-[#0f1f38] tabular-nums focus:outline-none"
+                className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold text-[#0c1b33] tabular-nums focus:outline-none"
               />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -258,10 +261,10 @@ export function RecordFormCard({
                   type="button"
                   onClick={() => setTimeIn(preset)}
                   className={cn(
-                    "min-h-[44px] w-full rounded-lg border text-xs font-semibold tabular-nums transition",
+                    "min-h-[44px] w-full rounded-xl border text-xs font-bold tabular-nums transition active:scale-[0.97]",
                     normalizeTimeString(timeIn) === preset
-                      ? "border-[#0369a1] bg-[#0369a1] text-white shadow-xs"
-                      : "border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
+                      ? "border-[#0369a1] bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-xs"
+                      : "border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
                   )}
                 >
                   {preset}
@@ -271,21 +274,22 @@ export function RecordFormCard({
           </div>
 
           {/* Time Out */}
-          <div className="min-w-0 overflow-hidden">
+          <div className="min-w-0">
             <label
               htmlFor="time-out"
               className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
             >
               เวลาเลิกงาน
             </label>
-            <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[#dde7f3] bg-[#f7fafd] transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/20">
+            <div className="relative flex h-12 w-full min-w-0 items-center gap-2 overflow-hidden rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3 transition focus-within:border-[#0ea5e9] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#0ea5e9]/15">
+              <Clock className="hidden h-3.5 w-3.5 shrink-0 text-[#0284c7] sm:block" />
               <input
                 id="time-out"
                 type="time"
                 required
                 value={timeOut}
                 onChange={(event) => setTimeOut(event.target.value)}
-                className="block min-h-[44px] w-full max-w-full min-w-0 appearance-none bg-transparent px-3 text-sm font-semibold text-[#0f1f38] tabular-nums focus:outline-none"
+                className="block h-full w-full min-w-0 max-w-full appearance-none border-0 bg-transparent p-0 text-sm font-bold text-[#0c1b33] tabular-nums focus:outline-none"
               />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -295,10 +299,10 @@ export function RecordFormCard({
                   type="button"
                   onClick={() => setTimeOut(preset)}
                   className={cn(
-                    "min-h-[44px] w-full rounded-lg border text-xs font-semibold tabular-nums transition",
+                    "min-h-[44px] w-full rounded-xl border text-xs font-bold tabular-nums transition active:scale-[0.97]",
                     normalizeTimeString(timeOut) === preset
-                      ? "border-[#0369a1] bg-[#0369a1] text-white shadow-xs"
-                      : "border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
+                      ? "border-[#0369a1] bg-gradient-to-r from-[#062849] to-[#0369a1] text-white shadow-xs"
+                      : "border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
                   )}
                 >
                   {preset}
@@ -314,8 +318,8 @@ export function RecordFormCard({
             htmlFor="custom-rate"
             className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
           >
-            เรทรายชั่วโมงเฉพาะวัน{" "}
-            <span className="font-normal text-[#627894]">(ไม่บังคับ)</span>
+            เรทเฉพาะวัน{" "}
+            <span className="font-normal text-[#607795]">(ไม่บังคับ)</span>
           </label>
           <div className="relative">
             <input
@@ -326,16 +330,16 @@ export function RecordFormCard({
               step="any"
               value={customRateInput}
               onChange={(event) => setCustomRateInput(event.target.value)}
-              placeholder={`ใช้ค่าเริ่มต้น (${formatDecimal(defaultRate)} บาท/ชม.)`}
-              className="min-h-[44px] w-full rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-3.5 pr-20 text-sm text-[#0f1f38] placeholder:text-[#627894]/80 tabular-nums transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+              placeholder={`ค่าเริ่มต้น (${formatDecimal(defaultRate)} บาท/ชม.)`}
+              className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-3.5 pr-20 text-sm font-medium text-[#0c1b33] placeholder:text-[#607795]/75 tabular-nums transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
             />
-            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#627894]">
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#607795]">
               บาท/ชม.
             </span>
           </div>
         </div>
 
-        {/* Special OT Hours (step 0.5) */}
+        {/* Special OT Hours */}
         <div>
           <label
             htmlFor="ot-hours"
@@ -349,7 +353,7 @@ export function RecordFormCard({
               onClick={() => adjustOtHours(-0.5)}
               disabled={otHours <= 0}
               aria-label="ลดชั่วโมง OT 0.5 ชั่วโมง"
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] transition hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1] disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] transition hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -363,13 +367,11 @@ export function RecordFormCard({
                 value={otHours}
                 onChange={(event) => {
                   const parsed = Number.parseFloat(event.target.value);
-                  setOtHours(
-                    Number.isNaN(parsed) || parsed < 0 ? 0 : parsed
-                  );
+                  setOtHours(Number.isNaN(parsed) || parsed < 0 ? 0 : parsed);
                 }}
-                className="min-h-[44px] w-full rounded-xl border border-[#dde7f3] bg-[#f7fafd] pl-4 pr-14 text-center text-sm font-semibold text-[#0f1f38] tabular-nums transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+                className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] pl-4 pr-14 text-center text-sm font-bold text-[#0c1b33] tabular-nums transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
               />
-              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#627894]">
+              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#607795]">
                 ชม.
               </span>
             </div>
@@ -377,7 +379,7 @@ export function RecordFormCard({
               type="button"
               onClick={() => adjustOtHours(0.5)}
               aria-label="เพิ่มชั่วโมง OT 0.5 ชั่วโมง"
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#dde7f3] bg-[#f7fafd] text-[#334b6b] transition hover:border-[#0284c7]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1]"
+              className="flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] text-[#334b6b] transition hover:border-[#0ea5e9]/50 hover:bg-[#e0f2fe]/60 hover:text-[#0369a1] active:scale-[0.96]"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -390,8 +392,8 @@ export function RecordFormCard({
             htmlFor="work-note"
             className="mb-1.5 block text-xs font-semibold text-[#334b6b]"
           >
-            บันทึกช่วยจำ{" "}
-            <span className="font-normal text-[#627894]">(ไม่บังคับ)</span>
+            หมายเหตุ{" "}
+            <span className="font-normal text-[#607795]">(ไม่บังคับ)</span>
           </label>
           <input
             id="work-note"
@@ -399,49 +401,47 @@ export function RecordFormCard({
             maxLength={200}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="เช่น กะเช้า, เข้าแทนเพื่อน, งานอีเวนต์พิเศษ"
-            className="min-h-[44px] w-full rounded-xl border border-[#dde7f3] bg-[#f7fafd] px-3.5 text-sm text-[#0f1f38] placeholder:text-[#627894]/80 transition focus:border-[#0284c7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284c7]/20"
+            placeholder="เช่น กะเช้า, แทนเพื่อน, งานพิเศษ"
+            className="min-h-[48px] w-full rounded-2xl border border-[#d8e4f2] bg-[#f5f9fe] px-3.5 text-sm text-[#0c1b33] placeholder:text-[#607795]/75 transition focus:border-[#0ea5e9] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#0ea5e9]/15"
           />
         </div>
 
-        {/* Live Preview Box */}
-        <div className="rounded-xl border border-[#0284c7]/25 bg-[#f7fafd] p-4">
+        {/* Modern Luminous Live Preview Box */}
+        <div className="rounded-2xl border border-[#0ea5e9]/30 bg-gradient-to-br from-[#f0f9ff] via-white to-[#e0f2fe]/55 p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#0284c7]">
-              วิเคราะห์สด (Live Preview)
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0284c7]">
+              คำนวณสด
             </span>
-            <span className="text-xs font-medium text-[#627894] tabular-nums">
-              เรท ฿{formatDecimal(preview.hourlyRate)}/ชม.
+            <span className="text-xs font-semibold text-[#607795] tabular-nums">
+              ฿{formatDecimal(preview.hourlyRate)}/ชม.
             </span>
           </div>
 
           {preview.isValid ? (
             <>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-[#dde7f3] bg-white p-3">
-                  <p className="text-[11px] font-medium text-[#627894]">
-                    เวลาทำงานจริงสุทธิ
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-[#d8e4f2]/90 bg-white p-3">
+                  <p className="text-[11px] font-medium text-[#607795]">
+                    เวลาสุทธิ
                   </p>
-                  <p className="mt-1 text-sm font-bold text-[#0f1f38] tabular-nums">
+                  <p className="mt-0.5 text-sm font-extrabold text-[#0c1b33] tabular-nums">
                     {formatMinutesThai(preview.netMinutes)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#627894] tabular-nums">
+                  <p className="mt-0.5 text-[11px] text-[#607795] tabular-nums">
                     {preview.otHours > 0
-                      ? `รวม OT = ${formatDecimal(preview.totalHoursForPay)} ชม.`
+                      ? `รวม OT ${formatDecimal(preview.totalHoursForPay)} ชม.`
                       : `${formatDecimal(preview.decimalHours)} ชม.`}
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#0369a1]/20 bg-[#e0f2fe]/35 p-3">
-                  <p className="text-[11px] font-medium text-[#0369a1]">
-                    รายได้ของวันนี้
+                <div className="rounded-xl border border-[#0369a1]/20 bg-gradient-to-br from-[#062849] to-[#0369a1] p-3 text-white">
+                  <p className="text-[11px] font-medium text-sky-200">
+                    รายได้วันนี้
                   </p>
-                  <p className="mt-1 text-base font-bold text-[#0369a1] tabular-nums">
+                  <p className="mt-0.5 text-base font-extrabold text-white tabular-nums">
                     ฿{formatCurrency(preview.earnings)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#334b6b] tabular-nums">
-                    บาท
-                  </p>
+                  <p className="mt-0.5 text-[11px] text-sky-200/80">บาท</p>
                 </div>
               </div>
 
@@ -451,45 +451,45 @@ export function RecordFormCard({
                 preview.isCustomRate) && (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {preview.breakDeducted && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200/80">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200/80">
                       <Coffee className="h-3 w-3" />
-                      -1 ชั่วโมงพัก
+                      -1 ชม. พัก
                     </span>
                   )}
                   {preview.isOvernight && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-200/80">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200/80">
                       <Moon className="h-3 w-3" />
-                      กะข้ามเที่ยงคืน
+                      ข้ามคืน
                     </span>
                   )}
                   {preview.otHours > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-[#0369a1] ring-1 ring-[#0284c7]/25 tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0369a1] ring-1 ring-[#0ea5e9]/30 tabular-nums">
                       <Clock className="h-3 w-3" />
                       OT +{formatDecimal(preview.otHours)} ชม.
                     </span>
                   )}
                   {preview.isCustomRate && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/80">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
                       <Check className="h-3 w-3" />
-                      ใช้เรทเฉพาะวัน
+                      เรทเฉพาะวัน
                     </span>
                   )}
                 </div>
               )}
             </>
           ) : (
-            <p className="mt-2 text-xs text-rose-600">
-              เวลาเข้างานและเวลาเลิกงานตรงกัน กรุณาปรับเวลาเพื่อคำนวณรายได้
+            <p className="mt-2 text-xs font-medium text-rose-600">
+              เวลาเข้าและเวลาเลิกงานตรงกัน กรุณาปรับเวลาเพื่อคำนวณ
             </p>
           )}
         </div>
 
         {/* Submit & Cancel Buttons */}
-        <div className="flex flex-col gap-2 pt-1">
+        <div className="flex flex-col gap-2 pt-0.5">
           <button
             type="submit"
             disabled={isSubmitting || !preview.isValid}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0369a1] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#075985] disabled:cursor-not-allowed disabled:opacity-55"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#062849] via-[#0369a1] to-[#0284c7] px-4 text-sm font-semibold text-white shadow-md shadow-[#0369a1]/20 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
           >
             {isSubmitting ? (
               <>
@@ -513,7 +513,7 @@ export function RecordFormCard({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#dde7f3] bg-white px-4 text-sm font-medium text-[#334b6b] transition hover:bg-[#f7fafd]"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[#d8e4f2] bg-white px-4 text-sm font-semibold text-[#334b6b] transition hover:bg-[#f5f9fe]"
             >
               <X className="h-4 w-4" />
               <span>ยกเลิกการแก้ไข</span>

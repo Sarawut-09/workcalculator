@@ -155,7 +155,6 @@ export function WorkDashboard({
         addRecordMutation.mutate(payload);
       }
 
-      // Sync period view if user entered a date in another month/year
       const [yStr, mStr] = payload.work_date.split("-");
       const recordYear = Number.parseInt(yStr, 10);
       const recordMonth = Number.parseInt(mStr, 10);
@@ -266,16 +265,16 @@ export function WorkDashboard({
     deleteRecordMutation.isPending || clearPeriodMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-[#f3f7fc] text-[#0f1f38]">
+    <div className="min-h-screen text-[#0c1b33]">
       <Header userEmail={userEmail} />
 
-      <main className="print-container mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Print-Only Formal Financial Report Header */}
+      <main className="print-container mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 lg:px-8">
+        {/* Print-Only Formal A4 Report Header */}
         <div className="print-only mb-4 border-b-2 border-[#0369a1] pb-3">
           <div className="flex items-end justify-between">
             <div>
-              <h1 className="text-lg font-bold text-[#0f1f38]">
-                work calculator — รายงานสรุปชั่วโมงทำงานและรายได้
+              <h1 className="text-lg font-bold text-[#0c1b33]">
+                workcalculator — รายงานสรุปชั่วโมงทำงานและรายได้
               </h1>
               <p className="mt-0.5 text-xs text-[#334b6b]">
                 รอบรายงาน:{" "}
@@ -284,7 +283,7 @@ export function WorkDashboard({
                 </strong>
               </p>
             </div>
-            <div className="text-right text-[11px] text-[#627894]">
+            <div className="text-right text-[11px] text-[#607795]">
               <p>ผู้ใช้งาน: {userEmail}</p>
               <p>วันที่พิมพ์: {formatThaiDateLong(todayIso)}</p>
             </div>
@@ -317,11 +316,7 @@ export function WorkDashboard({
                   ไม่สามารถโหลดข้อมูลจากฐานข้อมูลได้
                 </p>
                 <p className="mt-0.5 text-xs text-rose-700">
-                  กรุณาตรวจสอบว่าได้รันไฟล์{" "}
-                  <code className="rounded bg-white px-1 py-0.5 text-rose-800">
-                    supabase/migrations/001_init.sql
-                  </code>{" "}
-                  ใน Supabase SQL Editor แล้ว
+                  กรุณากดลองโหลดใหม่อีกครั้ง
                 </p>
               </div>
             </div>
@@ -346,10 +341,13 @@ export function WorkDashboard({
           isLoading={recordsQuery.isLoading}
         />
 
-        {/* Main 2-Column Workspace (Desktop: 380px Left Form + Right Display Panel) */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          {/* Left Column: Default Settings + Work Record Form */}
-          <div className="no-print flex w-full flex-col gap-6 lg:w-[380px] lg:shrink-0">
+        {/* Device-Adaptive Workspace:
+            - Mobile (< md): clean 1-col stack
+            - iPad Portrait (md..lg): Settings + RecordForm side-by-side 2-col, then full-width Display Panel below
+            - iPad Landscape & Desktop (lg+): Sticky 360px/385px Left Rail + Expansive Right Display Panel */}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+          {/* Left Control Rail */}
+          <div className="no-print grid w-full grid-cols-1 gap-5 md:grid-cols-[290px_minmax(0,1fr)] md:items-start lg:sticky lg:top-24 lg:flex lg:w-[370px] lg:shrink-0 lg:flex-col xl:w-[390px]">
             <SettingsCard
               defaultRate={defaultRate}
               autoBreakDeduction={autoBreakDeduction}
@@ -379,12 +377,12 @@ export function WorkDashboard({
             />
           </div>
 
-          {/* Right Column: 3-Tab Data Display */}
-          <section className="min-w-0 flex-1 rounded-2xl border border-[#dde7f3] bg-white shadow-xs print:border-0 print:shadow-none">
-            {/* Tab Navigation Bar */}
-            <div className="no-print border-b border-[#dde7f3] px-4 pt-4 sm:px-6">
+          {/* Right Data Display Panel */}
+          <section className="surface-card min-w-0 flex-1 rounded-3xl print:border-0 print:bg-white print:shadow-none">
+            {/* Full-Visibility 3-Tab Segmented Navigation (zero cutoff on mobile!) */}
+            <div className="no-print border-b border-[#e4edf7] p-3 sm:px-6 sm:py-4">
               <div
-                className="flex gap-1 overflow-x-auto pb-px"
+                className="grid grid-cols-3 gap-1 rounded-2xl border border-[#d8e4f2] bg-[#f3f8fd] p-1"
                 role="tablist"
                 aria-label="มุมมองแสดงผลข้อมูล"
               >
@@ -394,17 +392,16 @@ export function WorkDashboard({
                   aria-selected={activeTab === "records"}
                   onClick={() => setActiveTab("records")}
                   className={cn(
-                    "inline-flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-semibold transition",
+                    "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-all sm:gap-2 sm:px-4 sm:text-sm",
                     activeTab === "records"
-                      ? "border-[#0369a1] text-[#0369a1]"
-                      : "border-transparent text-[#627894] hover:border-[#dde7f3] hover:text-[#0f1f38]"
+                      ? "bg-white text-[#0369a1] shadow-sm ring-1 ring-[#d8e4f2]"
+                      : "text-[#607795] hover:text-[#0c1b33]"
                   )}
                 >
                   <ClipboardList className="h-4 w-4 shrink-0" />
-                  <span>
-                    {mode === "monthly"
-                      ? "รายการบันทึกของเดือนนี้"
-                      : "รายการบันทึกของปีนี้"}
+                  <span className="sm:hidden">รายการ</span>
+                  <span className="hidden sm:inline">
+                    {mode === "monthly" ? "รายการเดือนนี้" : "รายการปีนี้"}
                   </span>
                 </button>
 
@@ -414,14 +411,15 @@ export function WorkDashboard({
                   aria-selected={activeTab === "history"}
                   onClick={() => setActiveTab("history")}
                   className={cn(
-                    "inline-flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-semibold transition",
+                    "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-all sm:gap-2 sm:px-4 sm:text-sm",
                     activeTab === "history"
-                      ? "border-[#0369a1] text-[#0369a1]"
-                      : "border-transparent text-[#627894] hover:border-[#dde7f3] hover:text-[#0f1f38]"
+                      ? "bg-white text-[#0369a1] shadow-sm ring-1 ring-[#d8e4f2]"
+                      : "text-[#607795] hover:text-[#0c1b33]"
                   )}
                 >
                   <History className="h-4 w-4 shrink-0" />
-                  <span>ประวัติย้อนหลัง (เดือน / ปี)</span>
+                  <span className="sm:hidden">ประวัติ</span>
+                  <span className="hidden sm:inline">ประวัติย้อนหลัง</span>
                 </button>
 
                 <button
@@ -430,14 +428,15 @@ export function WorkDashboard({
                   aria-selected={activeTab === "analytics"}
                   onClick={() => setActiveTab("analytics")}
                   className={cn(
-                    "inline-flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-semibold transition",
+                    "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition-all sm:gap-2 sm:px-4 sm:text-sm",
                     activeTab === "analytics"
-                      ? "border-[#0369a1] text-[#0369a1]"
-                      : "border-transparent text-[#627894] hover:border-[#dde7f3] hover:text-[#0f1f38]"
+                      ? "bg-white text-[#0369a1] shadow-sm ring-1 ring-[#d8e4f2]"
+                      : "text-[#607795] hover:text-[#0c1b33]"
                   )}
                 >
                   <BarChart3 className="h-4 w-4 shrink-0" />
-                  <span>สถิติและการวิเคราะห์เชิงลึก</span>
+                  <span className="sm:hidden">วิเคราะห์</span>
+                  <span className="hidden sm:inline">สถิติและวิเคราะห์</span>
                 </button>
               </div>
             </div>
@@ -482,7 +481,6 @@ export function WorkDashboard({
         </div>
       </main>
 
-      {/* Custom Confirmation Modal (replaces window.confirm) */}
       <ConfirmModal
         isOpen={confirmState !== null}
         title={

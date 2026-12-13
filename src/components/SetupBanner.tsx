@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { SupabaseEnvStatus } from "@/lib/supabase/config";
+import { BrandLogo } from "@/components/BrandLogo";
 
 interface SetupBannerProps {
   envStatus: SupabaseEnvStatus;
@@ -75,19 +76,7 @@ export function SetupBanner({ envStatus, compact = false }: SetupBannerProps) {
     <div className="min-h-screen bg-[#f3f7fc] text-[#0f1f38]">
       <header className="sticky top-0 z-30 border-b border-[#dde7f3] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0369a1] text-xl font-bold text-white shadow-sm">
-              ฿
-            </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-[#0f1f38] sm:text-lg">
-                work calculator
-              </h1>
-              <p className="text-xs text-[#627894]">
-                ระบบบันทึกชั่วโมงและคำนวณรายได้อัจฉริยะ
-              </p>
-            </div>
-          </div>
+          <BrandLogo variant="light" size="sm" />
           <a
             href="https://supabase.com/dashboard"
             target="_blank"

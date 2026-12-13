@@ -33,7 +33,7 @@ export function Providers({ children }: ProvidersProps) {
         toastOptions={{
           style: {
             fontFamily:
-              "var(--font-thai), var(--font-jakarta), system-ui, sans-serif",
+              "var(--font-jakarta), var(--font-plex-thai), system-ui, sans-serif",
           },
         }}
       />
